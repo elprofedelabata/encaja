@@ -50,10 +50,22 @@ h2 { font-size: 17px; font-weight: 600; margin-top: 10px; }
 .top { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .top h1 { margin-right: auto; }
 
-.tabs { display: flex; justify-content: space-between; gap: 8px; margin: -4px -20px 0; padding: 0 20px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: none; min-height: 46px; padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font-size: 14px; font-weight: 600; }
-.tabs button[aria-pressed=true] { color: var(--green); border-color: var(--green); }
-.tabs button:focus-visible { outline-offset: -3px; }
+
+/* Pestañas de carpeta: la activa sube y se funde con el panel de su mismo color. */
+.gallery { min-height: 100dvh; padding-bottom: 0; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-items: end; height: 60px; margin: 0 -20px -16px; padding: 0 14px; }
+.tabs button { position: relative; height: 48px; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: var(--tab); display: grid; place-items: center; transition: height .16s ease-out; }
+.tabs button[aria-pressed=true] { height: 60px; z-index: 1; }
+.tabs button[aria-pressed=true]::before, .tabs button[aria-pressed=true]::after { content: ''; position: absolute; bottom: 0; width: 14px; height: 14px; }
+.tabs button[aria-pressed=true]::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 13.5px, var(--tab) 14px); }
+.tabs button[aria-pressed=true]::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--tab) 14px); }
+.tabs .icon { width: 25px; height: 25px; opacity: .72; }
+.tabs [aria-pressed=true] .icon { width: 30px; height: 30px; opacity: 1; }
+.tabs button:focus-visible { outline-offset: -4px; }
+.panel { flex: 1; margin: 0 -20px; padding: 20px 20px calc(110px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
+.panel h2 { margin: 0; text-align: center; font: 700 28px/1.15 var(--display); }
+.panel .empty { color: var(--ink); text-align: center; }
+.panel .card-foot { color: #33413b; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 20px 14px; }
 .card { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -75,7 +87,7 @@ h2 { font-size: 17px; font-weight: 600; margin-top: 10px; }
 .menu-option:active { background: var(--ground); }
 .menu-option .icon { color: var(--green); }
 @keyframes menu-in { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .menu { animation: none; } .tabs button { transition: none; } }
 
 .form { display: flex; flex-direction: column; gap: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; }

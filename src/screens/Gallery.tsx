@@ -1,16 +1,16 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { photoUrl } from '../api';
 import { formatPrice, isMatch, voteLabel } from '../format';
 import type { Data, Item, Status } from '../types';
-import { Icon, Logo } from '../ui';
+import { Icon, Logo, type IconName } from '../ui';
 
 type Tab = Status | 'los-dos';
 
-const TABS: { id: Tab; name: string; empty: string }[] = [
-  { id: 'candidato', name: 'Candidatos', empty: 'Añade la foto del primer mueble que os guste.' },
-  { id: 'los-dos', name: 'Los dos', empty: 'Cuando los dos votéis «Me gusta» en un mueble, aparecerá aquí.' },
-  { id: 'comprado', name: 'Comprados', empty: 'Aquí aparecerán los muebles que compréis.' },
-  { id: 'descartado', name: 'Descartados', empty: 'No habéis descartado ninguno.' },
+const TABS: { id: Tab; name: string; icon: IconName; color: string; empty: string }[] = [
+  { id: 'candidato', name: 'Candidatos', icon: 'armchair', color: '#f5d784', empty: 'Añade la foto del primer mueble que os guste.' },
+  { id: 'los-dos', name: 'Los dos', icon: 'heart', color: '#f0b8a6', empty: 'Cuando los dos votéis «Me gusta» en un mueble, aparecerá aquí.' },
+  { id: 'comprado', name: 'Comprados', icon: 'bag', color: '#b3d6c5', empty: 'Aquí aparecerán los muebles que compréis.' },
+  { id: 'descartado', name: 'Descartados', icon: 'cross', color: '#c3cbd6', empty: 'No habéis descartado ninguno.' },
 ];
 
 // Se recuerdan al entrar en una ficha y volver.
@@ -23,6 +23,7 @@ export function Gallery({ data }: { data: Data }) {
   lastTab = tab;
   lastRoom = chosen;
   const room = data.rooms.some(({ id }) => id === chosen) ? chosen : 0;
+  const current = TABS.find(({ id }) => id === tab)!;
   const inTab = data.items.filter((item) =>
     tab === 'los-dos' ? item.status === 'candidato' && isMatch(data, item) : item.status === tab);
   const items = inTab.filter((item) => !room || item.roomId === room);
@@ -34,34 +35,38 @@ export function Gallery({ data }: { data: Data }) {
         <a className="round" href="#/ajustes" aria-label="Ajustes"><Icon name="settings" /></a>
       </header>
       <div className="tabs" role="group" aria-label="Qué muebles ver">
-        {TABS.map(({ id, name }) => (
-          <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{name}</button>
+        {TABS.map(({ id, name, icon, color }) => (
+          <button key={id} aria-label={name} title={name} aria-pressed={tab === id}
+            style={{ '--tab': color } as CSSProperties} onClick={() => setTab(id)}><Icon name={icon} /></button>
         ))}
       </div>
-      <div className="chips scroll" role="group" aria-label="Habitación">
-        {[{ id: 0, name: 'Todos' }, ...data.rooms].map(({ id, name }) => (
-          <button key={id} className="chip" aria-pressed={room === id} onClick={() => setRoom(id)}>{name}</button>
-        ))}
-      </div>
-      {!items.length && (
-        <p className="empty">{inTab.length ? 'No hay muebles en esta habitación.' : TABS.find(({ id }) => id === tab)!.empty}</p>
-      )}
-      {tab === 'los-dos' && items.length > 0 && <Total items={items} />}
-      <div className="grid">
-        {items.map((item) => {
-          const label = voteLabel(data, item);
-          return (
-            <a key={item.id} className="card" href={`#/mueble/${item.id}`}>
-              <img src={photoUrl(item.photo, true)} alt="" loading="lazy" />
-              <b>{item.name}</b>
-              <span className="card-foot">
-                {formatPrice(item.price)}
-                {tab !== 'los-dos' && <span className={label === 'Los dos' ? 'tag tag-both' : 'tag'}>{label}</span>}
-              </span>
-            </a>
-          );
-        })}
-      </div>
+      <section className="panel" style={{ background: current.color }}>
+        <h2>{current.name}</h2>
+        <div className="chips scroll" role="group" aria-label="Habitación">
+          {[{ id: 0, name: 'Todos' }, ...data.rooms].map(({ id, name }) => (
+            <button key={id} className="chip" aria-pressed={room === id} onClick={() => setRoom(id)}>{name}</button>
+          ))}
+        </div>
+        {!items.length && (
+          <p className="empty">{inTab.length ? 'No hay muebles en esta habitación.' : current.empty}</p>
+        )}
+        {tab === 'los-dos' && items.length > 0 && <Total items={items} />}
+        <div className="grid">
+          {items.map((item) => {
+            const label = voteLabel(data, item);
+            return (
+              <a key={item.id} className="card" href={`#/mueble/${item.id}`}>
+                <img src={photoUrl(item.photo, true)} alt="" loading="lazy" />
+                <b>{item.name}</b>
+                <span className="card-foot">
+                  {formatPrice(item.price)}
+                  {tab !== 'los-dos' && <span className={label === 'Los dos' ? 'tag tag-both' : 'tag'}>{label}</span>}
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
     </>
   );
 }

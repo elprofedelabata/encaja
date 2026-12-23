@@ -121,7 +121,7 @@ export function App() {
 
   return (
     <>
-      <main className="page">
+      <main className="page gallery">
         <ErrorNote message={error} />
         <Gallery data={data} />
       </main>

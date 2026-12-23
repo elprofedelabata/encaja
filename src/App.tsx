@@ -7,7 +7,6 @@ import { Login, Setup } from './screens/Access';
 import { Gallery } from './screens/Gallery';
 import { ItemForm } from './screens/ItemForm';
 import { ItemPage } from './screens/ItemPage';
-import { Matches } from './screens/Matches';
 import { Settings } from './screens/Settings';
 
 type Session = 'loading' | 'setup' | 'login' | 'ready';
@@ -120,18 +119,13 @@ export function App() {
   if (page === 'mueble') return <ItemPage data={data} item={item} act={act} />;
   if (page === 'ajustes') return <Settings data={data} act={act} onLogout={logout} />;
 
-  const both = page === 'los-dos';
   return (
     <>
       <main className="page">
         <ErrorNote message={error} />
-        {both ? <Matches data={data} /> : <Gallery data={data} />}
+        <Gallery data={data} />
       </main>
-      <nav className="nav">
-        <a href="#/" aria-current={both ? undefined : 'page'}>Muebles</a>
-        <AddPhoto onPick={pick} />
-        <a href="#/los-dos" aria-current={both ? 'page' : undefined}>Los dos</a>
-      </nav>
+      <AddPhoto onPick={pick} />
     </>
   );
 }

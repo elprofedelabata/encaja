@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { holdUpdates } from './updates';
 
 const RIGHT = 'M256 150H336a40 40 0 0 1 40 40V226H384a32 32 0 0 1 32 32V340a28 28 0 0 1-28 28H382V398H350V368H262V309L312 328V212L262 231V150Z';
 const LEFT = 'M250 150H176a40 40 0 0 0-40 40V226H128a32 32 0 0 0-32 32V340a28 28 0 0 0 28 28H130V398H162V368H250V297L300 316V224L250 243Z';
@@ -39,7 +40,7 @@ export function PhotoPicker({ camera = false, className, onPick, children }: {
   const id = useId();
   return (
     <span className="picker">
-      <input id={id} type="file" accept="image/*" {...(camera ? { capture: 'environment' as const } : {})}
+      <input id={id} type="file" accept="image/*" onClick={holdUpdates} {...(camera ? { capture: 'environment' as const } : {})}
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = '';

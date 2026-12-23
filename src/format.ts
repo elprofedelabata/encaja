@@ -31,9 +31,10 @@ export const roomName = (data: Data, item: Item) =>
 
 export const isMatch = (data: Data, item: Item) => data.users.every((user) => item.votes[user.id] === true);
 
-export function voteLabel(data: Data, item: Item): 'Los dos' | 'Falta un voto' | 'Sin votos' | 'No convence' {
+export function voteLabel(data: Data, item: Item): 'Los dos' | 'Falta tu voto' | 'Falta un voto' | 'Sin votos' | 'No convence' {
   const votes = data.users.map((user) => item.votes[user.id]);
   if (votes.includes(false)) return 'No convence';
   if (votes.every((vote) => vote === undefined)) return 'Sin votos';
+  if (item.votes[data.me] === undefined) return 'Falta tu voto';
   return votes.includes(undefined as never) ? 'Falta un voto' : 'Los dos';
 }

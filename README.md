@@ -20,6 +20,10 @@ Requisitos: PHP 8.1 o posterior con `pdo_sqlite` y `mbstring`, y HTTPS activo.
 4. En el administrador de archivos, abre `encaja-datos/codigo-de-instalacion.php` (junto a `public_html`, no dentro) y copia el código.
 5. Escribe el código y crea los dos accesos. El archivo del código se borra solo.
 
+## Compartir desde otras apps (Android)
+
+Encaja aparece en el menú Compartir si se instala **desde Chrome** (menú ⋮ → Instalar aplicación). Brave solo crea un acceso directo, y Android no lo incluye en ese menú.
+
 ## Datos y copia de seguridad
 
 Las fotos y los datos están en `encaja-datos/`, fuera de la web, y las actualizaciones no los tocan. Para hacer una copia, descarga esa carpeta. Para restaurarla, vuelve a subirla al mismo sitio.

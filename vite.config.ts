@@ -21,6 +21,11 @@ export default defineConfig({
         scope: './',
         background_color: '#ffffff',
         theme_color: '#ffffff',
+        share_target: {
+          action: './',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
         icons: [
           { src: 'icons/encaja-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/encaja-512.png', sizes: '512x512', type: 'image/png' },

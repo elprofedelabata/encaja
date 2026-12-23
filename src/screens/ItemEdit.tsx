@@ -4,6 +4,7 @@ import { photoUrl } from '../api';
 import { readFields } from '../fields';
 import { nameOf, toInput } from '../format';
 import { preparePhoto } from '../photo';
+import type { Shared } from '../shared';
 import type { Data, Item, Photo } from '../types';
 import { ErrorNote, Icon, NoPhoto, PhotoPicker } from '../ui';
 import { Row } from './ItemPage';
@@ -14,12 +15,14 @@ interface Props {
   /** Sin mueble, se está añadiendo uno nuevo, con la foto `draft` o sin imagen. */
   item?: Item;
   draft?: Photo;
+  /** Nombre y enlace que llegan desde el menú Compartir. */
+  shared?: Shared | null;
   /** Sale de la pantalla. Lleva el id si se ha creado un mueble. */
   onClose: (savedId?: number) => void;
 }
 
 /** La ficha con los campos desbloqueados, para editar un mueble o añadir uno. "Guardar" ocupa el sitio de "Editar". */
-export function ItemEdit({ data, act, item, draft, onClose }: Props) {
+export function ItemEdit({ data, act, item, draft, shared, onClose }: Props) {
   const [photo, setPhoto] = useState<Photo | null>(draft ?? null);
   const [changed, setChanged] = useState(false);
   const [error, setError] = useState('');
@@ -79,7 +82,7 @@ export function ItemEdit({ data, act, item, draft, onClose }: Props) {
       </div>
       <form id="edit" className="item-body editing" onSubmit={save} onInput={() => setChanged(true)} noValidate>
         <div className="item-title">
-          <input className="edit-name" name="name" aria-label="Nombre" placeholder="Nombre" defaultValue={item?.name} maxLength={80} autoComplete="off" />
+          <input className="edit-name" name="name" aria-label="Nombre" placeholder="Nombre" defaultValue={item?.name ?? shared?.name} maxLength={80} autoComplete="off" />
           <span className="edit-price">
             <input name="price" aria-label="Precio en euros" placeholder="Precio" inputMode="decimal" autoComplete="off"
               defaultValue={toInput(item?.price == null ? null : item.price / 100)} />€
@@ -97,7 +100,7 @@ export function ItemEdit({ data, act, item, draft, onClose }: Props) {
             <span className="edit-size">{size('width', 'Ancho')}×{size('depth', 'Fondo')}×{size('height', 'Alto')}</span>
           </Row>
           <Row icon="link" label="Enlace">
-            <input name="url" aria-label="Enlace" placeholder="–" inputMode="url" autoCapitalize="none" autoComplete="off" defaultValue={item?.url} maxLength={1000} />
+            <input name="url" aria-label="Enlace" placeholder="–" inputMode="url" autoCapitalize="none" autoComplete="off" defaultValue={item?.url ?? shared?.url} maxLength={1000} />
           </Row>
         </dl>
         <textarea name="notes" aria-label="Notas" placeholder="Notas" rows={2} defaultValue={item?.notes} maxLength={2000} />

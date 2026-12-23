@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, loadData, send, type Fields } from './api';
 import { preparePhoto } from './photo';
+import { received } from './shared';
 import type { Data, Item, Photo, Status } from './types';
 import { AddItem, ErrorNote, Logo } from './ui';
 import { Login, Setup } from './screens/Access';
@@ -38,6 +39,7 @@ export function App() {
   const [session, setSession] = useState<Session>('loading');
   const [data, setData] = useState<Data | null>(null);
   const [photo, setPhoto] = useState<Photo | null>(null);
+  const [shared, setShared] = useState(received);
   const [error, setError] = useState('');
   const [codeFile, setCodeFile] = useState('');
   const changes = useRef(0);
@@ -122,6 +124,7 @@ export function App() {
   const pick = async (file: File) => {
     try {
       setPhoto(await preparePhoto(file));
+      setShared(null);
       setError('');
       if (location.hash !== '#/nuevo') go('/nuevo');
     } catch (reason) {
@@ -152,8 +155,8 @@ export function App() {
 
   const item = data.items.find((candidate) => candidate.id === Number(id));
   if (page === 'nuevo') {
-    return <ItemEdit data={data} act={act} draft={photo ?? undefined}
-      onClose={(savedId) => { setPhoto(null); replace(savedId ? `/mueble/${savedId}` : '/'); }} />;
+    return <ItemEdit data={data} act={act} draft={photo ?? undefined} shared={shared}
+      onClose={(savedId) => { setPhoto(null); setShared(null); replace(savedId ? `/mueble/${savedId}` : '/'); }} />;
   }
   if (page === 'editar' && item) {
     return <ItemEdit key={item.id} data={data} act={act} item={item}
@@ -168,7 +171,7 @@ export function App() {
         <ErrorNote message={error} />
         <Gallery data={data} />
       </main>
-      <AddItem onPick={pick} onBlank={() => { setPhoto(null); go('/nuevo'); }} />
+      <AddItem onPick={pick} onBlank={() => { setPhoto(null); setShared(null); go('/nuevo'); }} />
     </>
   );
 }

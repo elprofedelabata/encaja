@@ -1,6 +1,9 @@
 import type { Fields } from './api';
 import { parseDecimal } from './format';
 
+/** Primer enlace que aparece en un texto. */
+export const findUrl = (text: string) => text.match(/https?:\/\/\S+/i)?.[0];
+
 /** Lee los datos de un mueble del formulario. Lanza un error con el mensaje para la persona si algo no se entiende. */
 export function readFields(form: HTMLFormElement): Fields {
   const fields: Fields = {};
@@ -16,7 +19,7 @@ export function readFields(form: HTMLFormElement): Fields {
   if (fields.url) {
     // Al compartir desde una tienda, el enlace suele venir dentro de un texto.
     const text = String(fields.url);
-    const url = text.match(/https?:\/\/\S+/i)?.[0] ?? `https://${text}`;
+    const url = findUrl(text) ?? `https://${text}`;
     if (!URL.canParse(url) || !new URL(url).hostname.includes('.')) throw new Error('Ese enlace no parece válido.');
     fields.url = url;
   }

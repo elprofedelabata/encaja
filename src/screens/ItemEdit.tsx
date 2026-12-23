@@ -69,7 +69,7 @@ export function ItemEdit({ data, act, item, draft, onClose }: Props) {
       <div className="item-photo">
         <img src={photo?.preview ?? photoUrl(item!.photo)} alt={item?.name ?? 'Foto del mueble'} />
         <button className="round" aria-label="Cancelar" onClick={cancel}><Icon name="close" /></button>
-        <button className="pill save" form="edit" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</button>
+        <button className="pill save" form="edit" disabled={busy}><Icon name="check" />{busy ? 'Guardando…' : 'Guardar'}</button>
         <div className="photo-buttons" role="group" aria-label="Cambiar la foto">
           <PhotoPicker camera className="photo-button" onPick={pick}><Icon name="camera" /><span className="hidden">Hacer otra foto</span></PhotoPicker>
           <PhotoPicker className="photo-button" onPick={pick}><Icon name="image" /><span className="hidden">Elegir de la galería</span></PhotoPicker>
@@ -100,7 +100,7 @@ export function ItemEdit({ data, act, item, draft, onClose }: Props) {
         </dl>
         <textarea name="notes" aria-label="Notas" placeholder="Notas" rows={2} defaultValue={item?.notes} maxLength={2000} />
         <ErrorNote message={error} />
-        {item && <button type="button" className="link danger" onClick={remove}>Eliminar mueble</button>}
+        {item && <button type="button" className="link danger" onClick={remove}><Icon name="trash" />Eliminar mueble</button>}
       </form>
     </main>
   );

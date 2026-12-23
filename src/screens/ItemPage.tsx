@@ -38,7 +38,7 @@ export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item;
         </a>
         <a className="round" href="#/" aria-label="Volver"
           onClick={(event) => { if (history.length > 1) { event.preventDefault(); history.back(); } }}><Icon name="back" /></a>
-        <a className="pill" href={`#/editar/${item.id}`}>Editar</a>
+        <a className="pill" href={`#/editar/${item.id}`}><Icon name="pencil" />Editar</a>
         <div className="vote-buttons" role="group" aria-label="Tu voto">
           <button className="vote-yes" aria-label="Me gusta" aria-pressed={mine === true}
             onClick={() => vote(true)}><Icon name="thumbUp" /></button>

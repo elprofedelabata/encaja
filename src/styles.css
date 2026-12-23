@@ -80,17 +80,19 @@ h2 { font-size: 17px; font-weight: 600; margin-top: 10px; }
 .picker input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .cards { --hairline: color-mix(in srgb, var(--tab-edge) 38%, transparent); margin: 2px -16px 0; border-top: 1px solid var(--hairline); }
 .cards:empty { display: none; }
-.card { display: flex; gap: 12px; padding: 7px 16px; background: rgb(255 255 255 / .6); border-bottom: 1px solid var(--hairline); }
+.card { display: flex; gap: 10px; padding: 7px 16px; background: rgb(255 255 255 / .6); border-bottom: 1px solid var(--hairline); }
 .card:active { background: #fff; }
-.card img { flex: none; width: 82px; height: 62px; }
+.card img { flex: none; width: 80px; height: 62px; }
 .card-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; font-size: 13px; line-height: 1.4; }
 .card-info > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-info b { font-size: 15px; font-weight: 600; }
+.card-info .icon { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; color: var(--main); }
 .card-price { display: flex; font-weight: 600; }
 .card-store { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--edge); font-weight: 400; }
-.card-size { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); }
+.card-size { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--muted); }
 .card-size > :first-child { flex: none; }
 .card-room { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; border-radius: 5px; background: color-mix(in srgb, var(--tab-edge) 42%, transparent); color: var(--ink); font-size: 10.5px; font-weight: 600; line-height: 16px; }
+@media (max-width: 375px) { .card { gap: 8px; } .card img { width: 74px; } .card-room { padding: 0 5px; } }
 .card-votes { flex: none; display: flex; flex-direction: column; justify-content: center; margin-right: -4px; }
 .star { display: block; width: 31px; height: 31px; fill: #fff; stroke: var(--edge); stroke-width: 1.4; stroke-linejoin: round; }
 .star text { font-size: 11.5px; font-weight: 700; fill: var(--muted); stroke: none; }

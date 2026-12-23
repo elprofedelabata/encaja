@@ -5,16 +5,13 @@ import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
 import type { Data, Item } from '../types';
 import { ErrorNote, Icon, VoteStar, type IconName } from '../ui';
 
+/** Resultado de los votos. Vacío mientras falte alguno: ya lo dicen las estrellas. */
 function outcomeOf(data: Data, item: Item): string {
-  const pending = data.users.filter(({ id }) => item.votes[id] === undefined);
   switch (categoryOf(data, item)) {
     case 'comprado': return 'Ya lo habéis comprado';
     case 'aprobado': return 'Aprobado: os gusta a los dos';
     case 'descartado': return 'Descartado: no os convence a ninguno';
-    default:
-      if (!pending.length) return 'No coincidís: sigue en Candidatos';
-      if (pending.length > 1) return 'Faltan los dos votos';
-      return pending[0].id === data.me ? 'Falta tu voto' : `Falta el voto de ${pending[0].name}`;
+    default: return data.users.every(({ id }) => item.votes[id] !== undefined) ? 'No coincidís: sigue en Candidatos' : '';
   }
 }
 
@@ -33,7 +30,8 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
     setBusy(false);
   };
   const mine = item.votes[data.me];
-  const vote = (value: boolean) => { if (mine !== value) run('vote', { value: value ? '1' : '0' }); };
+  // Pulsar el voto actual lo retira.
+  const vote = (value: boolean) => run('vote', { value: mine === value ? '' : value ? '1' : '0' });
   const store = item.store || (item.url ? 'Ver en la web' : '–');
 
   return (
@@ -59,15 +57,15 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
           <button className={allNotes ? 'notes' : 'notes notes-short'} aria-expanded={allNotes}
             onClick={() => setAllNotes(!allNotes)}>{item.notes}</button>
         )}
+        <p className="outcome" role="status">{outcomeOf(data, item)}</p>
         <section className="votes" aria-label="Votos">
           <div className="vote-stars">
             {data.users.map(({ id, name }) => <VoteStar key={id} name={name} vote={item.votes[id]} />)}
           </div>
           <div className="two">
-            <button className="vote vote-yes" aria-pressed={mine === true} disabled={busy} onClick={() => vote(true)}>Me gusta</button>
-            <button className="vote vote-no" aria-pressed={mine === false} disabled={busy} onClick={() => vote(false)}>No me convence</button>
+            <button className="vote vote-yes" aria-pressed={mine === true} disabled={busy} onClick={() => vote(true)}><Icon name="thumbUp" />Me gusta</button>
+            <button className="vote vote-no" aria-pressed={mine === false} disabled={busy} onClick={() => vote(false)}><Icon name="thumbDown" />No me convence</button>
           </div>
-          <p role="status">{outcomeOf(data, item)}</p>
         </section>
         <ErrorNote message={error} />
         {item.status === 'comprado' && (

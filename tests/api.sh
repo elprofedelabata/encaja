@@ -37,7 +37,8 @@ check 'no se sale de la carpeta' "$(get a 'photo&f=../../index')" 404
 check 'vota Ana' "$(post a vote -F id=1 -F value=1)" '"votes":{"1":true}'
 check 'vota Luis' "$(post b vote -F id=1 -F value=0)" '"votes":{"1":true,"2":false}'
 check 'cambia el voto' "$(post b vote -F id=1 -F value=1)" '"votes":{"1":true,"2":true}'
-check 'no hay voto vacío' "$(post b vote -F id=1 -F value=)" 400
+check 'retira el voto' "$(post b vote -F id=1 -F value=)" '"votes":{"1":true}'
+check 'voto no válido' "$(post b vote -F id=1 -F value=7)" 400
 check 'no se descarta a mano' "$(post a status -F id=1 -F status=descartado)" 400
 check 'estado no válido' "$(post a status -F id=1 -F status=roto)" 400
 check 'comprado' "$(post a status -F id=1 -F status=comprado)" '"status":"comprado"'

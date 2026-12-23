@@ -157,8 +157,7 @@ dd a { color: var(--main); font-weight: 600; text-decoration: underline; }
 .outcome { margin-top: auto; min-height: 17px; text-align: center; font-size: 13px; line-height: 17px; color: var(--muted); }
 /* Sobre la foto: icono blanco con halo oscuro, para que se vea también en fotos claras. */
 .vote-buttons { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 22px; }
-.vote-buttons button { width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgb(28 34 43 / .5); box-shadow: 0 2px 10px rgb(28 34 43 / .3); transition: background .15s, transform .15s; }
-.vote-buttons button:disabled { opacity: 1; }
+.vote-buttons button { width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgb(28 34 43 / .5); box-shadow: 0 2px 10px rgb(28 34 43 / .3); transition: background .08s, transform .1s; }
 .vote-buttons button:active { transform: scale(.92); }
 .vote-buttons .icon { width: 28px; height: 28px; filter: drop-shadow(0 1px 2px rgb(28 34 43 / .55)); }
 .vote-buttons .vote-yes[aria-pressed=true] { background: #2e7d4f; }

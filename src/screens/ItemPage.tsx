@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import type { Act } from '../App';
+import type { Act, Vote } from '../App';
 import { photoUrl } from '../api';
 import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
 import type { Data, Item } from '../types';
@@ -15,7 +15,7 @@ function outcomeOf(data: Data, item: Item): string {
   }
 }
 
-export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Act }) {
+export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item; act: Act; onVote: Vote }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [allNotes, setAllNotes] = useState(false);
@@ -23,15 +23,18 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
     return <main className="center"><p>Este mueble ya no existe.</p><a className="button" href="#/">Ver los muebles</a></main>;
   }
 
-  const run = async (route: string, fields: Record<string, string>) => {
+  const undoPurchase = async () => {
     setBusy(true);
     setError('');
-    try { await act(route, { id: item.id, ...fields }); } catch (reason) { setError((reason as Error).message); }
+    try { await act('status', { id: item.id, status: 'candidato' }); } catch (reason) { setError((reason as Error).message); }
     setBusy(false);
   };
   const mine = item.votes[data.me];
   // Pulsar el voto actual lo retira.
-  const vote = (value: boolean) => run('vote', { value: mine === value ? '' : value ? '1' : '0' });
+  const vote = async (value: boolean) => {
+    setError('');
+    try { await onVote(item.id, mine === value ? null : value); } catch (reason) { setError((reason as Error).message); }
+  };
   const store = item.store || (item.url ? 'Ver en la web' : '–');
 
   return (
@@ -44,9 +47,9 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
           onClick={(event) => { if (history.length > 1) { event.preventDefault(); history.back(); } }}><Icon name="back" /></a>
         <a className="pill" href={`#/editar/${item.id}`}>Editar</a>
         <div className="vote-buttons" role="group" aria-label="Tu voto">
-          <button className="vote-yes" aria-label="Me gusta" aria-pressed={mine === true} disabled={busy}
+          <button className="vote-yes" aria-label="Me gusta" aria-pressed={mine === true}
             onClick={() => vote(true)}><Icon name="thumbUp" /></button>
-          <button className="vote-no" aria-label="No me convence" aria-pressed={mine === false} disabled={busy}
+          <button className="vote-no" aria-label="No me convence" aria-pressed={mine === false}
             onClick={() => vote(false)}><Icon name="thumbDown" /></button>
         </div>
       </div>
@@ -71,7 +74,7 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
         </section>
         <ErrorNote message={error} />
         {item.status === 'comprado' && (
-          <button className="link" disabled={busy} onClick={() => run('status', { status: 'candidato' })}>Deshacer la compra</button>
+          <button className="link" disabled={busy} onClick={undoPurchase}>Deshacer la compra</button>
         )}
       </div>
     </main>

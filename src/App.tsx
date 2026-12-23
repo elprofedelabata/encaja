@@ -13,6 +13,9 @@ type Session = 'loading' | 'setup' | 'login' | 'ready';
 /** Envía un cambio y actualiza los datos. Lanza un error si falla. */
 export type Act = (route: string, fields?: Fields) => Promise<Data & { savedId?: number }>;
 
+/** true = me gusta, false = no me convence, null = retirar el voto. */
+export type Vote = (itemId: number, value: boolean | null) => Promise<unknown>;
+
 export const go = (path: string) => { location.hash = path; };
 /** Cambia de pantalla sin dejar la actual en el historial. */
 export const replace = (path: string) => location.replace(`#${path}`);
@@ -35,14 +38,19 @@ export function App() {
   const [error, setError] = useState('');
   const [codeFile, setCodeFile] = useState('');
   const changes = useRef(0);
+  const pending = useRef(0);
+  const saved = useRef<Data | null>(null);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const [page, id] = useRoute();
 
   const refresh = useCallback(async () => {
+    if (pending.current) return; // La respuesta del cambio ya traerá los datos.
     const started = changes.current;
     try {
       const result = await loadData();
       if (started !== changes.current) return; // Ha habido un cambio mientras tanto: esta copia ya es vieja.
       if ('needsSetup' in result) { setCodeFile(result.codeFile); return setSession('setup'); }
+      saved.current = result;
       setData(result);
       setSession('ready');
       setError('');
@@ -63,20 +71,46 @@ export function App() {
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', update); };
   }, [session, refresh]);
 
-  const act: Act = useCallback(async (route, fields) => {
-    changes.current++;
-    try {
-      const result = await send<Data & { savedId?: number }>(route, fields);
-      changes.current++;
-      setData(result);
-      setSession('ready');
-      setError('');
-      return result;
-    } catch (reason) {
-      if (reason instanceof ApiError && reason.status === 401) setSession('login');
-      throw reason;
-    }
+  /** Los cambios se envían de uno en uno, para que las respuestas lleguen en orden. */
+  const enqueue = useCallback((route: string, fields?: Fields) => {
+    pending.current++;
+    const id = ++changes.current;
+    const job = queue.current.then(async () => {
+      try {
+        const result = await send<Data & { savedId?: number }>(route, fields);
+        saved.current = result;
+        // Si ya hay otro cambio en marcha, lo que se ve es más nuevo que esta respuesta.
+        if (id === changes.current) setData(result);
+        setSession('ready');
+        setError('');
+        return result;
+      } catch (reason) {
+        if (id === changes.current && saved.current) setData(saved.current);
+        if (reason instanceof ApiError && reason.status === 401) setSession('login');
+        throw reason;
+      } finally {
+        pending.current--;
+      }
+    });
+    queue.current = job.catch(() => {});
+    return job;
   }, []);
+  const act: Act = enqueue;
+
+  /** El voto se ve al momento y se guarda por detrás. Si falla, vuelve a como estaba. */
+  const vote: Vote = useCallback((itemId, value) => {
+    setData((current) => current && {
+      ...current,
+      items: current.items.map((item) => {
+        if (item.id !== itemId) return item;
+        const votes = { ...item.votes };
+        if (value === null) delete votes[current.me];
+        else votes[current.me] = value;
+        return { ...item, votes };
+      }),
+    });
+    return enqueue('vote', { id: itemId, value: value === null ? '' : value ? '1' : '0' });
+  }, [enqueue]);
 
   const pick = async (file: File) => {
     try {
@@ -90,6 +124,7 @@ export function App() {
 
   const logout = async () => {
     await send('logout');
+    saved.current = null;
     setData(null);
     setPhoto(null);
     setSession('login');
@@ -116,7 +151,7 @@ export function App() {
   if (page === 'editar' && item) {
     return <ItemForm key={item.id} data={data} item={item} act={act} onDone={() => history.back()} />;
   }
-  if (page === 'mueble') return <ItemPage data={data} item={item} act={act} />;
+  if (page === 'mueble') return <ItemPage data={data} item={item} act={act} onVote={vote} />;
   if (page === 'ajustes') return <Settings data={data} act={act} onLogout={logout} />;
 
   return (

@@ -5,7 +5,6 @@ import type { Data, Photo } from './types';
 import { AddPhoto, ErrorNote, Logo } from './ui';
 import { Login, Setup } from './screens/Access';
 import { Gallery } from './screens/Gallery';
-import { ItemForm } from './screens/ItemForm';
 import { ItemEdit } from './screens/ItemEdit';
 import { ItemPage } from './screens/ItemPage';
 import { Settings } from './screens/Settings';
@@ -146,11 +145,12 @@ export function App() {
 
   const item = data.items.find((candidate) => candidate.id === Number(id));
   if (page === 'nuevo' && photo) {
-    return <ItemForm data={data} photo={photo} act={act} onPhoto={pick} photoError={error}
-      onDone={(savedId) => { setPhoto(null); replace(savedId ? `/mueble/${savedId}` : '/'); }} />;
+    return <ItemEdit data={data} act={act} draft={photo}
+      onClose={(savedId) => { setPhoto(null); replace(savedId ? `/mueble/${savedId}` : '/'); }} />;
   }
   if (page === 'editar' && item) {
-    return <ItemEdit key={item.id} data={data} item={item} act={act} />;
+    return <ItemEdit key={item.id} data={data} act={act} item={item}
+      onClose={() => { if (history.length > 1) history.back(); else replace(`/mueble/${item.id}`); }} />;
   }
   if (page === 'mueble') return <ItemPage data={data} item={item} act={act} onVote={vote} />;
   if (page === 'ajustes') return <Settings data={data} act={act} onLogout={logout} />;

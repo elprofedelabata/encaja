@@ -2,9 +2,9 @@ import { useState, type ReactNode } from 'react';
 import type { Mark, Vote } from '../App';
 import { photoUrl } from '../api';
 import { CATEGORIES } from '../categories';
-import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
+import { categoryOf, formatPrice, nameOf, roomName, sizeLine } from '../format';
 import type { Data, Item } from '../types';
-import { ErrorNote, Icon, VoteStar, type IconName } from '../ui';
+import { ErrorNote, Icon, NoPhoto, VoteStar, type IconName } from '../ui';
 
 export function ItemPage({ data, item, onVote, onMark }: { data: Data; item?: Item; onVote: Vote; onMark: Mark }) {
   const [error, setError] = useState('');
@@ -26,9 +26,11 @@ export function ItemPage({ data, item, onVote, onMark }: { data: Data; item?: It
   return (
     <main className="item">
       <div className="item-photo">
-        <a href={photoUrl(item.photo)} target="_blank" rel="noreferrer" aria-label="Ver la foto entera">
-          <img src={photoUrl(item.photo)} alt={item.name} />
-        </a>
+        {item.photo ? (
+          <a href={photoUrl(item.photo)} target="_blank" rel="noreferrer" aria-label="Ver la foto entera">
+            <img src={photoUrl(item.photo)} alt={nameOf(item)} />
+          </a>
+        ) : <NoPhoto />}
         <a className="round" href="#/" aria-label="Volver"
           onClick={(event) => { if (history.length > 1) { event.preventDefault(); history.back(); } }}><Icon name="back" /></a>
         <a className="pill" href={`#/editar/${item.id}`}><Icon name="pencil" />Editar</a>
@@ -40,7 +42,7 @@ export function ItemPage({ data, item, onVote, onMark }: { data: Data; item?: It
         </div>
       </div>
       <div className="item-body">
-        <div className="item-title"><h1>{item.name}</h1><span>{item.price === null ? '– €' : formatPrice(item.price)}</span></div>
+        <div className="item-title"><h1>{nameOf(item)}</h1><span>{item.price === null ? '– €' : formatPrice(item.price)}</span></div>
         <dl>
           <Row icon="room" label="Habitación">{roomName(data, item)}</Row>
           <Row icon="shop" label="Tienda">

@@ -5,7 +5,7 @@ import { parseDecimal } from './format';
 export function readFields(form: HTMLFormElement): Fields {
   const fields: Fields = {};
   for (const [key, value] of new FormData(form)) fields[key] = String(value).trim();
-  if (!fields.name) throw new Error('Ponle un nombre al mueble.');
+  if (!fields.name && !fields.url) throw new Error('Ponle un nombre o un enlace.');
   for (const key of ['price', 'width', 'depth', 'height']) {
     const value = parseDecimal(String(fields[key]));
     if (Number.isNaN(value)) {
@@ -13,6 +13,12 @@ export function readFields(form: HTMLFormElement): Fields {
     }
     fields[key] = value === null ? '' : key === 'price' ? Math.round(value * 100) : value;
   }
-  if (fields.url && !/^https?:\/\//i.test(String(fields.url))) fields.url = `https://${fields.url}`;
+  if (fields.url) {
+    // Al compartir desde una tienda, el enlace suele venir dentro de un texto.
+    const text = String(fields.url);
+    const url = text.match(/https?:\/\/\S+/i)?.[0] ?? `https://${text}`;
+    if (!URL.canParse(url) || !new URL(url).hostname.includes('.')) throw new Error('Ese enlace no parece válido.');
+    fields.url = url;
+  }
   return fields;
 }

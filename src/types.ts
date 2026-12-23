@@ -7,6 +7,7 @@ export interface Room { id: number; name: string }
 
 export interface Item {
   id: number;
+  /** Puede estar vacío si hay enlace (ver nameOf). */
   name: string;
   /** En céntimos. */
   price: number | null;
@@ -18,6 +19,7 @@ export interface Item {
   notes: string;
   roomId: number | null;
   status: Status;
+  /** Vacío si no tiene foto. */
   photo: string;
   createdBy: number;
   /** Voto por id de persona: true = me gusta, false = no me convence. */

@@ -2,16 +2,16 @@ import { useState, type FormEvent, type MouseEvent } from 'react';
 import type { Act } from '../App';
 import { photoUrl } from '../api';
 import { readFields } from '../fields';
-import { toInput } from '../format';
+import { nameOf, toInput } from '../format';
 import { preparePhoto } from '../photo';
 import type { Data, Item, Photo } from '../types';
-import { ErrorNote, Icon, PhotoPicker } from '../ui';
+import { ErrorNote, Icon, NoPhoto, PhotoPicker } from '../ui';
 import { Row } from './ItemPage';
 
 interface Props {
   data: Data;
   act: Act;
-  /** Sin mueble, se está añadiendo uno nuevo a partir de `draft`. */
+  /** Sin mueble, se está añadiendo uno nuevo, con la foto `draft` o solo con enlace. */
   item?: Item;
   draft?: Photo;
   /** Sale de la pantalla. Lleva el id si se ha creado un mueble. */
@@ -55,9 +55,11 @@ export function ItemEdit({ data, act, item, draft, onClose }: Props) {
   };
 
   const remove = async () => {
-    if (!item || !confirm(`¿Eliminar «${item.name}» y su foto? No se puede deshacer.`)) return;
+    if (!item || !confirm(`¿Eliminar «${nameOf(item)}»? No se puede deshacer.`)) return;
     try { await act('item-delete', { id: item.id }); location.replace('#/'); } catch (reason) { setError((reason as Error).message); }
   };
+
+  const src = photo?.preview ?? (item?.photo ? photoUrl(item.photo) : '');
 
   const size = (name: 'width' | 'depth' | 'height', label: string) => (
     <input name={name} aria-label={`${label} en centímetros`} placeholder={label} inputMode="decimal" autoComplete="off"
@@ -67,7 +69,7 @@ export function ItemEdit({ data, act, item, draft, onClose }: Props) {
   return (
     <main className="item">
       <div className="item-photo">
-        <img src={photo?.preview ?? photoUrl(item!.photo)} alt={item?.name ?? 'Foto del mueble'} />
+        {src ? <img src={src} alt="Foto del mueble" /> : <NoPhoto />}
         <button className="round" aria-label="Cancelar" onClick={cancel}><Icon name="close" /></button>
         <button className="pill save" form="edit" disabled={busy}><Icon name="check" />{busy ? 'Guardando…' : 'Guardar'}</button>
         <div className="photo-buttons" role="group" aria-label="Cambiar la foto">
@@ -95,7 +97,7 @@ export function ItemEdit({ data, act, item, draft, onClose }: Props) {
             <span className="edit-size">{size('width', 'Ancho')}×{size('depth', 'Fondo')}×{size('height', 'Alto')}</span>
           </Row>
           <Row icon="link" label="Enlace">
-            <input name="url" aria-label="Enlace" placeholder="–" inputMode="url" autoCapitalize="none" autoComplete="off" defaultValue={item?.url} maxLength={1000} />
+            <input name="url" aria-label="Enlace" autoFocus={!item && !draft} placeholder="–" inputMode="url" autoCapitalize="none" autoComplete="off" defaultValue={item?.url} maxLength={1000} />
           </Row>
         </dl>
         <textarea name="notes" aria-label="Notas" placeholder="Notas" rows={2} defaultValue={item?.notes} maxLength={2000} />

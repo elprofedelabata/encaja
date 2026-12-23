@@ -24,7 +24,7 @@ check 'clave errónea' "$(post a login -F username=ana -F password=nada)" 403
 check 'entra Ana' "$(post a login -F username=ANA -F password=clave-de-ana)" '"Salón"'
 check 'entra Luis' "$(post b login -F username=luis -F password=clave-de-luis)" 200
 P=(-F "photo=@$TMP/a.jpg" -F "thumb=@$TMP/a.jpg")
-check 'exige foto' "$(post a item -F name=Mesa)" 400
+check 'exige nombre o enlace' "$(post a item -F store=Rastro)" 400
 check 'rechaza lo que no es JPEG' "$(post a item -F name=Mesa -F "photo=@$TMP/a.png" -F "thumb=@$TMP/a.png")" 400
 check 'rechaza enlaces peligrosos' "$(post a item -F name=Mesa -F 'url=javascript:alert(1)' "${P[@]}")" 400
 R=$(post a item -F name=Mesa -F price=32050 -F roomId=2 -F width=120.5 "${P[@]}")
@@ -47,6 +47,9 @@ check 'borra habitación' "$(post a room-delete -F id=2)" '"roomId":null'
 check 'cambia clave' "$(post b password -F current=clave-de-luis -F next=otra-clave-9)" 200
 check 'elimina mueble' "$(post a item-delete -F id=1)" '"items":[]'
 check 'borra sus fotos' "$(ls "$TMP/data/photos" | wc -l)" 0
+check 'crea solo con enlace' "$(post a item -F url=https://ejemplo.es/mesa)" '"name":"","price":null'
+check 'le añade la foto después' "$(post a item -F id=1 -F url=https://ejemplo.es/mesa "${P[@]}")" 200
+check 'guarda esa foto' "$(ls "$TMP/data/photos" | wc -l)" 2
 check 'cierra sesión' "$(post a logout)" 200
 check 'sesión cerrada' "$(get a data)" 401
 for _ in {1..10}; do post x login -F username=ana -F password=no >/dev/null; done

@@ -43,6 +43,7 @@ const icons = {
   eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></>,
   eyeOff: <path d="M4 4l16 16M9.8 5.8A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.9 3.5M6.2 7.4A15.6 15.6 0 0 0 2.5 12S6 18.5 12 18.500a9 9 0 0 0 4.5-1.200M10 10.200a2.8 2.8 0 0 0 3.8 3.9" />,
   enter: <path d="M13.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4.500M3.5 12h11.500M11 7.800L15.2 12 11 16.2" />,
+  plus: <path d="M12 5v14M5 12h14" />,
   back: <path d="M15 5l-7 7 7 7" />,
 };
 
@@ -86,8 +87,8 @@ export function PhotoPicker({ camera = false, className, onPick, children }: {
   );
 }
 
-/** Botón "Añadir foto" con sus dos opciones. Los inputs siguen montados al cerrar para no perder la foto elegida. */
-export function AddPhoto({ onPick }: { onPick: (file: File) => void }) {
+/** Botón "Añadir objeto" con sus opciones. Los inputs siguen montados al cerrar para no perder la foto elegida. */
+export function AddItem({ onPick, onLink }: { onPick: (file: File) => void; onLink: () => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -110,14 +111,18 @@ export function AddPhoto({ onPick }: { onPick: (file: File) => void }) {
   return (
     <div className="add-photo" ref={root}>
       <button ref={button} type="button" className="button" aria-expanded={open} aria-controls={menuId}
-        onClick={() => setOpen(!open)}><Icon name="camera" />Añadir foto</button>
-      <div id={menuId} className="menu" role="group" aria-label="Añadir foto" hidden={!open} onClick={() => setOpen(false)}>
+        onClick={() => setOpen(!open)}><Icon name="plus" />Añadir objeto</button>
+      <div id={menuId} className="menu" role="group" aria-label="Añadir objeto" hidden={!open} onClick={() => setOpen(false)}>
         <PhotoPicker camera className="menu-option" onPick={onPick}><Icon name="camera" />Hacer foto</PhotoPicker>
         <PhotoPicker className="menu-option" onPick={onPick}><Icon name="image" />Subir de la galería</PhotoPicker>
+        <button type="button" className="menu-option" onClick={onLink}><Icon name="link" />Solo con enlace</button>
       </div>
     </div>
   );
 }
+
+/** Hueco para los muebles sin foto. */
+export const NoPhoto = () => <span className="no-photo"><Icon name="armchair" /></span>;
 
 export const ErrorNote = ({ message }: { message: string }) =>
   message ? <p className="error" role="alert">{message}</p> : null;

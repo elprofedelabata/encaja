@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { photoUrl } from '../api';
 import { CATEGORIES, tint } from '../categories';
-import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
+import { categoryOf, formatPrice, nameOf, roomName, sizeLine } from '../format';
 import { useSwipe } from '../swipe';
 import type { Category, Data, Item } from '../types';
-import { Icon, Logo, VoteStar } from '../ui';
+import { Icon, Logo, NoPhoto, VoteStar } from '../ui';
 
 // Se recuerdan al entrar en una ficha y volver.
 let lastTab: Category = 'candidato';
@@ -64,9 +64,9 @@ export function Gallery({ data }: { data: Data }) {
           <div className="cards">
             {items.map((item) => (
               <a key={item.id} className="card" href={`#/mueble/${item.id}`}>
-                <img src={photoUrl(item.photo, true)} alt="" loading="lazy" />
+                {item.photo ? <img src={photoUrl(item.photo, true)} alt="" loading="lazy" /> : <NoPhoto />}
                 <span className="card-info">
-                  <b>{item.name}</b>
+                  <b>{nameOf(item)}</b>
                   <span className="card-price">
                     <span><Icon name="euro" />{item.price === null ? '– €' : formatPrice(item.price)}</span>
                     <span className="card-store"><Icon name="shop" />{item.store || '–'}</span>

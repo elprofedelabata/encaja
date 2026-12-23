@@ -23,6 +23,12 @@ export const toInput = (value: number | null) => (value === null ? '' : String(v
 export const sizeLine = ({ width, depth, height }: Item) =>
   [width, depth, height].map((value) => toInput(value) || '–').join('\u2009×\u2009') + ' cm';
 
+/** El nombre o, si no tiene, la web de su enlace: "ikea.com". */
+export function nameOf(item: Item): string {
+  if (item.name) return item.name;
+  try { return new URL(item.url).hostname.replace(/^www\./, ''); } catch { return 'Sin nombre'; }
+}
+
 export const roomName = (data: Data, item: Item) =>
   data.rooms.find((room) => room.id === item.roomId)?.name ?? '–';
 

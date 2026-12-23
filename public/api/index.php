@@ -348,7 +348,7 @@ function saveItem(array $user): int
     }
     $roomId = (int) ($_POST['roomId'] ?? 0);
     $data = [
-        'name' => required('name', 80, 'Ponle un nombre al mueble.'),
+        'name' => text('name', 80),
         'price' => number('price', 100_000_000, true),
         'store' => text('store', 80),
         'url' => $url,
@@ -358,11 +358,14 @@ function saveItem(array $user): int
         'notes' => text('notes', 2000),
         'room_id' => run('SELECT id FROM rooms WHERE id = ?', [$roomId])->fetchColumn() ?: null,
     ];
+    if ($data['name'] === '' && $url === '') {
+        fail('Ponle un nombre o un enlace.');
+    }
     $newPhoto = isset($_FILES['photo']) ? storePhoto() : null;
     if ($newPhoto) {
         $data['photo'] = $newPhoto;
     } elseif (!$old) {
-        fail('Falta la foto.');
+        $data['photo'] = ''; // Sin foto: se puede añadir más tarde.
     }
     if ($old) {
         $set = implode(', ', array_map(fn ($column) => "$column = ?", array_keys($data)));
@@ -412,6 +415,9 @@ function storePhoto(): string
 
 function removePhoto(string $name): void
 {
+    if ($name === '') {
+        return;
+    }
     @unlink(privateDir() . "/photos/$name.jpg");
     @unlink(privateDir() . "/photos/$name-t.jpg");
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, loadData, send, type Fields } from './api';
 import { preparePhoto } from './photo';
 import type { Data, Item, Photo, Status } from './types';
-import { AddPhoto, ErrorNote, Logo } from './ui';
+import { AddItem, ErrorNote, Logo } from './ui';
 import { Login, Setup } from './screens/Access';
 import { Gallery } from './screens/Gallery';
 import { ItemEdit } from './screens/ItemEdit';
@@ -151,8 +151,8 @@ export function App() {
   if (session === 'login' || !data) return <Login act={act} />;
 
   const item = data.items.find((candidate) => candidate.id === Number(id));
-  if (page === 'nuevo' && photo) {
-    return <ItemEdit data={data} act={act} draft={photo}
+  if (page === 'nuevo') {
+    return <ItemEdit data={data} act={act} draft={photo ?? undefined}
       onClose={(savedId) => { setPhoto(null); replace(savedId ? `/mueble/${savedId}` : '/'); }} />;
   }
   if (page === 'editar' && item) {
@@ -168,7 +168,7 @@ export function App() {
         <ErrorNote message={error} />
         <Gallery data={data} />
       </main>
-      <AddPhoto onPick={pick} />
+      <AddItem onPick={pick} onLink={() => { setPhoto(null); go('/nuevo'); }} />
     </>
   );
 }

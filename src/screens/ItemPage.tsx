@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Act, Vote } from '../App';
 import { photoUrl } from '../api';
-import { CATEGORIES, tint } from '../categories';
+import { CATEGORIES } from '../categories';
 import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
 import type { Data, Item } from '../types';
 import { ErrorNote, Icon, VoteStar, type IconName } from '../ui';
@@ -27,8 +27,7 @@ export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item;
     try { await onVote(item.id, mine === value ? null : value); } catch (reason) { setError((reason as Error).message); }
   };
   const category = categoryOf(data, item);
-  const state = CATEGORIES.find(({ id }) => id === category)!;
-  const split = category === 'candidato' && data.users.every(({ id }) => item.votes[id] !== undefined);
+  const state = CATEGORIES.find(({ id }) => id === category)!.one;
   const store = item.store || (item.url ? 'Ver en la web' : '–');
 
   return (
@@ -61,13 +60,11 @@ export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item;
             onClick={() => setAllNotes(!allNotes)}>{item.notes}</button>
         )}
         <section className="votes">
-          <h2>Vuestros votos</h2>
+          <h2>Valoración</h2>
           <div className="vote-stars">
             {data.users.map(({ id, name }) => <VoteStar key={id} name={name} vote={item.votes[id]} />)}
           </div>
-          <p className="state" role="status" style={tint(state.color, state.edge)}>
-            <Icon name={state.icon} />{state.one}{split && <span>No coincidís</span>}
-          </p>
+          <p className="state" role="status">{state}</p>
         </section>
         <ErrorNote message={error} />
         {item.status === 'comprado' && (

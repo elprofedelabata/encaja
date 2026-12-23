@@ -91,11 +91,13 @@ function main(): void
         case 'POST vote':
             $item = findItem();
             $value = text('value', 5);
-            if (!in_array($value, ['1', '0'], true)) {
+            if (!in_array($value, ['1', '0', ''], true)) {
                 fail('Voto no válido.');
             }
             run('DELETE FROM votes WHERE item_id = ? AND user_id = ?', [$item['id'], $user['id']]);
-            run('INSERT INTO votes (item_id, user_id, value) VALUES (?, ?, ?)', [$item['id'], $user['id'], (int) $value]);
+            if ($value !== '') { // Vacío: retira el voto.
+                run('INSERT INTO votes (item_id, user_id, value) VALUES (?, ?, ?)', [$item['id'], $user['id'], (int) $value]);
+            }
             break;
         case 'POST room':
             saveRoom();

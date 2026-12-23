@@ -3,7 +3,7 @@ import { photoUrl } from '../api';
 import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
 import { useSwipe } from '../swipe';
 import type { Category, Data, Item } from '../types';
-import { Icon, Logo, type IconName } from '../ui';
+import { Icon, Logo, VoteStar, type IconName } from '../ui';
 
 const TABS: { id: Category; name: string; icon: IconName; color: string; edge: string; empty: string }[] = [
   { id: 'candidato', name: 'Candidatos', icon: 'armchair', color: '#fffaea', edge: '#e9d59a', empty: 'Añade la foto del primer mueble que os guste.' },
@@ -92,17 +92,6 @@ export function Gallery({ data }: { data: Data }) {
         </div>
       </section>
     </>
-  );
-}
-
-/** Estrella con la inicial de cada persona: vacía sin voto, verde si le gusta y roja si no. */
-function VoteStar({ name, vote }: { name: string; vote?: boolean }) {
-  const [state, label] = vote === undefined ? ['', 'aún no ha votado'] : vote ? ['star-yes', 'le gusta'] : ['star-no', 'no le convence'];
-  return (
-    <svg className={`star ${state}`} viewBox="0 0 32 32" role="img" aria-label={`${name}: ${label}`}>
-      <path d="M16.0 2.6L20.8 10.0L29.3 12.3L23.8 19.1L24.2 27.9L16.0 24.8L7.8 27.9L8.2 19.1L2.7 12.3L11.2 10.0z" />
-      <text x="16" y="20.8" textAnchor="middle">{[...name][0].toUpperCase()}</text>
-    </svg>
   );
 }
 

@@ -134,31 +134,32 @@ summary { color: var(--main); font-weight: 600; min-height: 44px; align-content:
 .error, .notice { padding: 12px 14px; border-radius: 12px; background: #fbe3dc; color: #7a2411; font-size: 15px; }
 .notice { background: #dfe6ee; color: #33445a; }
 
-.item { min-height: 100dvh; display: flex; flex-direction: column; }
-.item-photo { position: relative; }
-.item-photo img { width: 100%; height: min(42dvh, 460px); min-height: 260px; }
-.item-photo .round, .item-photo .pill { position: absolute; top: calc(16px + env(safe-area-inset-top)); }
-.item-photo .round { left: 16px; }
-.item-photo .pill { right: 16px; }
-.item-body { flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); }
-.item-title { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 25px; }
-.item-title h1 { font-size: 30px; overflow-wrap: anywhere; }
+/* Ficha: todo cabe en la pantalla. La foto cede altura cuando falta sitio. */
+.item { height: 100dvh; display: flex; flex-direction: column; }
+.item-photo { position: relative; flex: 0 1 36dvh; min-height: 130px; }
+.item-photo img { width: 100%; height: 100%; position: absolute; inset: 0; }
+.item-photo .round, .item-photo .pill { position: absolute; top: calc(12px + env(safe-area-inset-top)); height: 40px; }
+.item-photo .round { left: 12px; width: 40px; }
+.item-photo .pill { right: 12px; }
+.item-body { flex: 1 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); }
+.item-title { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; font-size: 20px; }
+.item-title h1 { font-size: 22px; overflow-wrap: anywhere; }
 .item-title span { white-space: nowrap; }
-dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; font-size: 15px; }
-dt { color: var(--muted); }
-dd { overflow-wrap: anywhere; }
+dl { font-size: 14px; line-height: 1.4; }
+dl > div { display: flex; gap: 14px; padding: 6px 0; border-top: 1px solid #e9ecf0; }
+dt { flex: none; width: 104px; color: var(--muted); }
+dt .icon { width: 16px; height: 16px; margin-right: 7px; vertical-align: -3px; color: var(--main); }
+dd { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 dd a { color: var(--main); font-weight: 600; text-decoration: underline; }
-.notes { white-space: pre-line; }
-.votes { background: var(--surface); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
-.votes p { display: flex; justify-content: space-between; gap: 12px; }
-.votes b { font-weight: 600; }
-.votes .yes { color: var(--main); font-weight: 600; }
-.votes .outcome { display: block; color: var(--muted); font-size: 14px; }
-.vote { min-height: 48px; border: 0; border-radius: 14px; background: #fff; font-weight: 600; }
-.vote[aria-pressed=true] { background: var(--ink); color: #fff; }
-.vote-yes[aria-pressed=true] { background: var(--main); }
-.item-actions { margin-top: auto; display: grid; }
-.item-actions .button { padding: 0 10px; font-size: 15px; }
+.notes { border: 0; padding: 0; background: none; text-align: left; font-size: 14px; line-height: 1.4; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
+.notes-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.votes { margin-top: auto; background: var(--surface); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.votes p { text-align: center; font-size: 13px; line-height: 1.3; color: var(--muted); }
+.vote-stars { display: flex; justify-content: center; gap: 22px; }
+.vote-stars .star { width: 62px; height: 62px; stroke-width: 1; }
+.vote { min-height: 48px; padding: 0 4px; letter-spacing: -.1px; border: 0; border-radius: 14px; background: #fff; font-size: 15px; font-weight: 600; }
+.vote-yes[aria-pressed=true] { background: #2e7d4f; color: #fff; }
+.vote-no[aria-pressed=true] { background: #c43d2d; color: #fff; }
 
 .total { background: var(--main); color: #fff; border-radius: 20px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .total b { font-size: 32px; white-space: nowrap; }

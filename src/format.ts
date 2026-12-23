@@ -19,19 +19,12 @@ export function parseDecimal(input: string): number | null {
 
 export const toInput = (value: number | null) => (value === null ? '' : String(value).replace('.', ','));
 
-export function formatSize({ width, depth, height }: Item): string {
-  const parts: [string, number | null][] = [['ancho', width], ['fondo', depth], ['alto', height]];
-  const known = parts.filter(([, value]) => value !== null);
-  if (known.length === 3) return known.map(([, value]) => toInput(value)).join(' × ') + ' cm';
-  return known.map(([label, value]) => `${toInput(value)} cm de ${label}`).join(', ');
-}
-
-/** Medidas para el listado, siempre en el mismo orden: "210 × – × 82 cm". */
+/** Siempre en el mismo orden: "210 × – × 82 cm". */
 export const sizeLine = ({ width, depth, height }: Item) =>
   [width, depth, height].map((value) => toInput(value) || '–').join('\u2009×\u2009') + ' cm';
 
 export const roomName = (data: Data, item: Item) =>
-  data.rooms.find((room) => room.id === item.roomId)?.name ?? 'Sin habitación';
+  data.rooms.find((room) => room.id === item.roomId)?.name ?? '–';
 
 /** Dos votos a favor lo aprueban y dos en contra lo descartan. Si falta un voto o no coincidís, sigue de candidato. */
 export function categoryOf(data: Data, item: Item): Category {

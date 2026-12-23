@@ -28,6 +28,7 @@ const icons = {
   euro: <><circle cx="12" cy="12" r="9.5" /><path d="M15.6 8.6a4.6 4.6 0 1 0 0 6.8M7.2 10.8h5.6M7.2 13.4h5.6" /></>,
   shop: <path d="M4 11v9.5h16V11M2.5 9l2-5.5h15l2 5.5a3.2 3.2 0 0 1-6.3 0 3.2 3.2 0 0 1-6.4 0 3.2 3.2 0 0 1-6.3 0zM9.5 20.5V15h5v5.5" />,
   ruler: <path d="M15.8 2.2l6 6L8.2 21.8l-6-6zM12.6 5.4l2.4 2.4M9.4 8.6l2.4 2.4M6.2 11.8l2.4 2.4" />,
+  room: <path d="M4 21V4.5L13 2.5v19zM13 5h5.5v16M2 21h20M9.8 11.8v1.4" />,
   back: <path d="M15 5l-7 7 7 7" />,
 };
 
@@ -35,6 +36,17 @@ export function Icon({ name }: { name: IconName }) {
   return (
     <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>
+  );
+}
+
+/** Estrella con la inicial de cada persona: vacía sin voto, verde si le gusta y roja si no. */
+export function VoteStar({ name, vote }: { name: string; vote?: boolean }) {
+  const [state, label] = vote === undefined ? ['', 'aún no ha votado'] : vote ? ['star-yes', 'le gusta'] : ['star-no', 'no le convence'];
+  return (
+    <svg className={`star ${state}`} viewBox="0 0 32 32" role="img" aria-label={`${name}: ${label}`}>
+      <path d="M16.0 2.6L20.8 10.0L29.3 12.3L23.8 19.1L24.2 27.9L16.0 24.8L7.8 27.9L8.2 19.1L2.7 12.3L11.2 10.0z" />
+      <text x="16" y="20.8" textAnchor="middle">{[...name][0].toUpperCase()}</text>
+    </svg>
   );
 }
 

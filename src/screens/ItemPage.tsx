@@ -1,15 +1,27 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Act } from '../App';
 import { photoUrl } from '../api';
-import { categoryOf, formatPrice, formatSize, roomName } from '../format';
-import type { Data, Item, Status } from '../types';
-import { ErrorNote, Icon } from '../ui';
+import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
+import type { Data, Item } from '../types';
+import { ErrorNote, Icon, VoteStar, type IconName } from '../ui';
 
-const voteText = (vote?: boolean) => (vote === undefined ? 'Aún no ha votado' : vote ? 'Le gusta' : 'No le convence');
+function outcomeOf(data: Data, item: Item): string {
+  const pending = data.users.filter(({ id }) => item.votes[id] === undefined);
+  switch (categoryOf(data, item)) {
+    case 'comprado': return 'Ya lo habéis comprado';
+    case 'aprobado': return 'Aprobado: os gusta a los dos';
+    case 'descartado': return 'Descartado: no os convence a ninguno';
+    default:
+      if (!pending.length) return 'No coincidís: sigue en Candidatos';
+      if (pending.length > 1) return 'Faltan los dos votos';
+      return pending[0].id === data.me ? 'Falta tu voto' : `Falta el voto de ${pending[0].name}`;
+  }
+}
 
 export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Act }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [allNotes, setAllNotes] = useState(false);
   if (!item) {
     return <main className="center"><p>Este mueble ya no existe.</p><a className="button" href="#/">Ver los muebles</a></main>;
   }
@@ -20,18 +32,9 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
     try { await act(route, { id: item.id, ...fields }); } catch (reason) { setError((reason as Error).message); }
     setBusy(false);
   };
-  const setStatus = (status: Status) => run('status', { status });
   const mine = item.votes[data.me];
   const vote = (value: boolean) => { if (mine !== value) run('vote', { value: value ? '1' : '0' }); };
-  const category = categoryOf(data, item);
-  const voted = data.users.every(({ id }) => item.votes[id] !== undefined);
-  const outcome = {
-    aprobado: 'Aprobado: os gusta a los dos.',
-    descartado: 'Descartado: no os convence a ninguno. Si uno cambia su voto, vuelve a Candidatos.',
-    candidato: voted ? 'No coincidís. Sigue en Candidatos hasta que uno cambie su voto.' : '',
-    comprado: '',
-  }[category];
-  const size = formatSize(item);
+  const store = item.store || (item.url ? 'Ver en la web' : '–');
 
   return (
     <main className="item">
@@ -44,36 +47,37 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
         <a className="pill" href={`#/editar/${item.id}`}>Editar</a>
       </div>
       <div className="item-body">
-        <div className="item-title"><h1>{item.name}</h1><span>{formatPrice(item.price)}</span></div>
+        <div className="item-title"><h1>{item.name}</h1><span>{item.price === null ? '– €' : formatPrice(item.price)}</span></div>
         <dl>
-          <dt>Habitación</dt><dd>{roomName(data, item)}</dd>
-          {size && <><dt>Medidas</dt><dd>{size}</dd></>}
-          {item.store && <><dt>Tienda</dt><dd>{item.store}</dd></>}
-          {item.url && <><dt>Enlace</dt><dd><a href={item.url} target="_blank" rel="noreferrer">Ver en la web</a></dd></>}
-          {item.notes && <><dt>Notas</dt><dd className="notes">{item.notes}</dd></>}
+          <Row icon="room" label="Habitación">{roomName(data, item)}</Row>
+          <Row icon="shop" label="Tienda">
+            {item.url ? <a href={item.url} target="_blank" rel="noreferrer">{store}</a> : store}
+          </Row>
+          <Row icon="ruler" label="Medidas">{sizeLine(item)}</Row>
         </dl>
+        {item.notes && (
+          <button className={allNotes ? 'notes' : 'notes notes-short'} aria-expanded={allNotes}
+            onClick={() => setAllNotes(!allNotes)}>{item.notes}</button>
+        )}
         <section className="votes" aria-label="Votos">
-          {data.users.filter(({ id }) => id !== data.me).map(({ id, name }) => (
-            <p key={id}><b>{name}</b><span className={item.votes[id] ? 'yes' : ''}>{voteText(item.votes[id])}</span></p>
-          ))}
-          <b>¿Y a ti?</b>
+          <div className="vote-stars">
+            {data.users.map(({ id, name }) => <VoteStar key={id} name={name} vote={item.votes[id]} />)}
+          </div>
           <div className="two">
             <button className="vote vote-yes" aria-pressed={mine === true} disabled={busy} onClick={() => vote(true)}>Me gusta</button>
-            <button className="vote" aria-pressed={mine === false} disabled={busy} onClick={() => vote(false)}>No me convence</button>
+            <button className="vote vote-no" aria-pressed={mine === false} disabled={busy} onClick={() => vote(false)}>No me convence</button>
           </div>
-          {outcome && <p className="outcome" role="status">{outcome}</p>}
+          <p role="status">{outcomeOf(data, item)}</p>
         </section>
         <ErrorNote message={error} />
-        {category !== 'descartado' && (
-          <div className="item-actions">
-            {category === 'comprado' ? (
-              <button className="button outline" disabled={busy} onClick={() => setStatus('candidato')}>Comprado · Deshacer</button>
-            ) : (
-              <button className="button dark" disabled={busy} onClick={() => setStatus('comprado')}>Ya lo compramos</button>
-            )}
-          </div>
+        {item.status === 'comprado' && (
+          <button className="link" disabled={busy} onClick={() => run('status', { status: 'candidato' })}>Deshacer la compra</button>
         )}
       </div>
     </main>
   );
+}
+
+function Row({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
+  return <div><dt><Icon name={icon} />{label}</dt><dd>{children}</dd></div>;
 }

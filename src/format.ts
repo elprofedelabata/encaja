@@ -1,4 +1,4 @@
-import type { Data, Item } from './types';
+import type { Category, Data, Item } from './types';
 
 export function formatPrice(cents: number | null): string {
   if (cents === null) return 'Sin precio';
@@ -33,4 +33,9 @@ export const sizeLine = ({ width, depth, height }: Item) =>
 export const roomName = (data: Data, item: Item) =>
   data.rooms.find((room) => room.id === item.roomId)?.name ?? 'Sin habitación';
 
-export const isMatch = (data: Data, item: Item) => data.users.every((user) => item.votes[user.id] === true);
+/** Dos votos a favor lo aprueban y dos en contra lo descartan. Si falta un voto o no coincidís, sigue de candidato. */
+export function categoryOf(data: Data, item: Item): Category {
+  if (item.status === 'comprado') return 'comprado';
+  const all = (vote: boolean) => data.users.every(({ id }) => item.votes[id] === vote);
+  return all(true) ? 'aprobado' : all(false) ? 'descartado' : 'candidato';
+}

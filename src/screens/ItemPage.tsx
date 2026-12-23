@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Act } from '../App';
 import { photoUrl } from '../api';
-import { formatPrice, formatSize, roomName } from '../format';
+import { categoryOf, formatPrice, formatSize, roomName } from '../format';
 import type { Data, Item, Status } from '../types';
 import { ErrorNote, Icon } from '../ui';
 
@@ -22,8 +22,15 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
   };
   const setStatus = (status: Status) => run('status', { status });
   const mine = item.votes[data.me];
-  // Tocar otra vez el mismo voto lo quita.
-  const vote = (value: boolean) => run('vote', { value: mine === value ? '' : value ? '1' : '0' });
+  const vote = (value: boolean) => { if (mine !== value) run('vote', { value: value ? '1' : '0' }); };
+  const category = categoryOf(data, item);
+  const voted = data.users.every(({ id }) => item.votes[id] !== undefined);
+  const outcome = {
+    aprobado: 'Aprobado: os gusta a los dos.',
+    descartado: 'Descartado: no os convence a ninguno. Si uno cambia su voto, vuelve a Candidatos.',
+    candidato: voted ? 'No coincidís. Sigue en Candidatos hasta que uno cambie su voto.' : '',
+    comprado: '',
+  }[category];
   const size = formatSize(item);
 
   return (
@@ -54,21 +61,18 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
             <button className="vote vote-yes" aria-pressed={mine === true} disabled={busy} onClick={() => vote(true)}>Me gusta</button>
             <button className="vote" aria-pressed={mine === false} disabled={busy} onClick={() => vote(false)}>No me convence</button>
           </div>
+          {outcome && <p className="outcome" role="status">{outcome}</p>}
         </section>
         <ErrorNote message={error} />
-        <div className="two item-actions">
-          {item.status === 'candidato' ? (
-            <>
-              <button className="button outline" disabled={busy} onClick={() => setStatus('descartado')}>Descartar</button>
+        {category !== 'descartado' && (
+          <div className="item-actions">
+            {category === 'comprado' ? (
+              <button className="button outline" disabled={busy} onClick={() => setStatus('candidato')}>Comprado · Deshacer</button>
+            ) : (
               <button className="button dark" disabled={busy} onClick={() => setStatus('comprado')}>Ya lo compramos</button>
-            </>
-          ) : (
-            <>
-              <p className="state">{item.status === 'comprado' ? 'Comprado' : 'Descartado'}</p>
-              <button className="button outline" disabled={busy} onClick={() => setStatus('candidato')}>Volver a candidatos</button>
-            </>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </main>
   );

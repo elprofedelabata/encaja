@@ -1,22 +1,20 @@
 import { useState, type CSSProperties } from 'react';
 import { photoUrl } from '../api';
-import { formatPrice, isMatch, roomName, sizeLine } from '../format';
-import type { Data, Item, Status } from '../types';
+import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
+import type { Category, Data, Item } from '../types';
 import { Icon, Logo, type IconName } from '../ui';
 
-type Tab = Status | 'aprobado';
-
-const TABS: { id: Tab; name: string; icon: IconName; color: string; edge: string; empty: string }[] = [
+const TABS: { id: Category; name: string; icon: IconName; color: string; edge: string; empty: string }[] = [
   { id: 'candidato', name: 'Candidatos', icon: 'armchair', color: '#fffaea', edge: '#e9d59a', empty: 'Añade la foto del primer mueble que os guste.' },
   { id: 'aprobado', name: 'Aprobados', icon: 'star', color: '#fef3ef', edge: '#efc4b6', empty: 'Cuando los dos votéis «Me gusta» en un mueble, aparecerá aquí.' },
   { id: 'comprado', name: 'Comprados', icon: 'bag', color: '#f0f8f4', edge: '#b4d6c5', empty: 'Aquí aparecerán los muebles que compréis.' },
-  { id: 'descartado', name: 'Descartados', icon: 'cross', color: '#f2f5f9', edge: '#c2ccd9', empty: 'No habéis descartado ninguno.' },
+  { id: 'descartado', name: 'Descartados', icon: 'cross', color: '#f2f5f9', edge: '#c2ccd9', empty: 'Aquí irán los muebles que no os convenzan a ninguno.' },
 ];
 
 const tint = (color: string, edge: string) => ({ '--tab': color, '--tab-edge': edge }) as CSSProperties;
 
 // Se recuerdan al entrar en una ficha y volver.
-let lastTab: Tab = 'candidato';
+let lastTab: Category = 'candidato';
 let lastRoom = 0;
 
 export function Gallery({ data }: { data: Data }) {
@@ -26,8 +24,8 @@ export function Gallery({ data }: { data: Data }) {
   lastRoom = chosen;
   const room = data.rooms.some(({ id }) => id === chosen) ? chosen : 0;
   const current = TABS.find(({ id }) => id === tab)!;
-  const inTab = data.items.filter((item) =>
-    tab === 'aprobado' ? item.status === 'candidato' && isMatch(data, item) : item.status === tab);
+  const inTab = data.items.filter((item) => categoryOf(data, item) === tab);
+  const empty = tab === 'candidato' && data.items.length ? 'No queda ninguno por decidir.' : current.empty;
   const items = inTab.filter((item) => !room || item.roomId === room);
 
   return (
@@ -50,7 +48,7 @@ export function Gallery({ data }: { data: Data }) {
           ))}
         </div>
         {!items.length && (
-          <p className="empty">{inTab.length ? 'No hay muebles en esta habitación.' : current.empty}</p>
+          <p className="empty">{inTab.length ? 'No hay muebles en esta habitación.' : empty}</p>
         )}
         {tab === 'aprobado' && items.length > 0 && <Total items={items} />}
         <div className="cards">

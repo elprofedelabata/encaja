@@ -79,6 +79,7 @@ h2 { font-size: 17px; font-weight: 600; margin-top: 10px; }
 .picker { position: relative; display: contents; }
 .picker input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .cards { --hairline: color-mix(in srgb, var(--tab-edge) 38%, transparent); margin: 2px -16px 0; border-top: 1px solid var(--hairline); }
+.cards:empty { display: none; }
 .card { display: flex; gap: 12px; padding: 7px 16px; background: rgb(255 255 255 / .6); border-bottom: 1px solid var(--hairline); }
 .card:active { background: #fff; }
 .card img { flex: none; width: 82px; height: 62px; }
@@ -148,12 +149,12 @@ dd a { color: var(--main); font-weight: 600; text-decoration: underline; }
 .votes p { display: flex; justify-content: space-between; gap: 12px; }
 .votes b { font-weight: 600; }
 .votes .yes { color: var(--main); font-weight: 600; }
+.votes .outcome { display: block; color: var(--muted); font-size: 14px; }
 .vote { min-height: 48px; border: 0; border-radius: 14px; background: #fff; font-weight: 600; }
 .vote[aria-pressed=true] { background: var(--ink); color: #fff; }
 .vote-yes[aria-pressed=true] { background: var(--main); }
-.item-actions { margin-top: auto; align-items: center; }
+.item-actions { margin-top: auto; display: grid; }
 .item-actions .button { padding: 0 10px; font-size: 15px; }
-.state { font-weight: 600; }
 
 .total { background: var(--main); color: #fff; border-radius: 20px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .total b { font-size: 32px; white-space: nowrap; }

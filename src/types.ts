@@ -1,4 +1,6 @@
-export type Status = 'candidato' | 'comprado' | 'descartado';
+/** Lo único que se marca a mano es la compra. El resto lo deciden los votos (ver categoryOf). */
+export type Status = 'candidato' | 'comprado';
+export type Category = Status | 'aprobado' | 'descartado';
 
 export interface Person { id: number; name: string }
 export interface Room { id: number; name: string }

@@ -1,6 +1,7 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { photoUrl } from '../api';
 import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
+import { useSwipe } from '../swipe';
 import type { Category, Data, Item } from '../types';
 import { Icon, Logo, type IconName } from '../ui';
 
@@ -28,6 +29,19 @@ export function Gallery({ data }: { data: Data }) {
   const empty = tab === 'candidato' && data.items.length ? 'No queda ninguno por decidir.' : current.empty;
   const items = inTab.filter((item) => !room || item.roomId === room);
 
+  const rooms = [{ id: 0, name: 'Todos' }, ...data.rooms];
+  const position = rooms.findIndex(({ id }) => id === room);
+  const { content, handlers } = useSwipe(position, rooms.length, (index) => setRoom(rooms[index].id));
+  const chips = useRef<HTMLDivElement>(null);
+
+  // Mantiene a la vista el botón de la habitación elegida.
+  useEffect(() => {
+    const strip = chips.current!;
+    const chip = strip.children[position].getBoundingClientRect();
+    const box = strip.getBoundingClientRect();
+    strip.scrollTo({ left: strip.scrollLeft + chip.left - box.left - (box.width - chip.width) / 2, behavior: 'smooth' });
+  }, [position]);
+
   return (
     <>
       <header className="top">
@@ -41,38 +55,40 @@ export function Gallery({ data }: { data: Data }) {
           </button>
         ))}
       </div>
-      <section className="panel" aria-label={current.name} style={tint(current.color, current.edge)}>
-        <div className="chips scroll" role="group" aria-label="Habitación">
-          {[{ id: 0, name: 'Todos' }, ...data.rooms].map(({ id, name }) => (
+      <section className="panel" aria-label={current.name} style={tint(current.color, current.edge)} {...handlers}>
+        <div className="chips scroll" ref={chips} role="group" aria-label="Habitación">
+          {rooms.map(({ id, name }) => (
             <button key={id} className="chip" aria-pressed={room === id} onClick={() => setRoom(id)}>{name}</button>
           ))}
         </div>
-        {!items.length && (
-          <p className="empty">{inTab.length ? 'No hay muebles en esta habitación.' : empty}</p>
-        )}
-        {tab === 'aprobado' && items.length > 0 && <Total items={items} />}
-        <div className="cards">
-          {items.map((item) => (
-            <a key={item.id} className="card" href={`#/mueble/${item.id}`}>
-              <img src={photoUrl(item.photo, true)} alt="" loading="lazy" />
-              <span className="card-info">
-                <b>{item.name}</b>
-                <span className="card-price">
-                  <span><Icon name="euro" />{item.price === null ? '– €' : formatPrice(item.price)}</span>
-                  <span className="card-store"><Icon name="shop" />{item.store || '–'}</span>
+        <div className="room" ref={content}>
+          {!items.length && (
+            <p className="empty">{inTab.length ? 'No hay muebles en esta habitación.' : empty}</p>
+          )}
+          {tab === 'aprobado' && items.length > 0 && <Total items={items} />}
+          <div className="cards">
+            {items.map((item) => (
+              <a key={item.id} className="card" href={`#/mueble/${item.id}`}>
+                <img src={photoUrl(item.photo, true)} alt="" loading="lazy" />
+                <span className="card-info">
+                  <b>{item.name}</b>
+                  <span className="card-price">
+                    <span><Icon name="euro" />{item.price === null ? '– €' : formatPrice(item.price)}</span>
+                    <span className="card-store"><Icon name="shop" />{item.store || '–'}</span>
+                  </span>
+                  <span className="card-size">
+                    <span><Icon name="ruler" />{sizeLine(item)}</span>
+                    {item.roomId !== null && <span className="card-room">{roomName(data, item)}</span>}
+                  </span>
                 </span>
-                <span className="card-size">
-                  <span><Icon name="ruler" />{sizeLine(item)}</span>
-                  {item.roomId !== null && <span className="card-room">{roomName(data, item)}</span>}
-                </span>
-              </span>
-              {tab === 'candidato' && (
-                <span className="card-votes">
-                  {data.users.map(({ id, name }) => <VoteStar key={id} name={name} vote={item.votes[id]} />)}
-                </span>
-              )}
-            </a>
-          ))}
+                {tab === 'candidato' && (
+                  <span className="card-votes">
+                    {data.users.map(({ id, name }) => <VoteStar key={id} name={name} vote={item.votes[id]} />)}
+                  </span>
+                )}
+              </a>
+            ))}
+          </div>
         </div>
       </section>
     </>

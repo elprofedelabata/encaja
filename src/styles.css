@@ -21,7 +21,6 @@ h2 { font-size: 17px; font-weight: 600; margin-top: 10px; }
 .page, .center, .item { width: 100%; max-width: 760px; margin: 0 auto; }
 .page { padding: calc(20px + env(safe-area-inset-top)) 20px 120px; display: flex; flex-direction: column; gap: 16px; }
 .center { min-height: 100dvh; max-width: 420px; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
-.center .form { width: 100%; }
 .title { font-size: 34px; }
 .title-small { font-size: 26px; }
 
@@ -122,8 +121,8 @@ h2 { font-size: 17px; font-weight: 600; margin-top: 10px; }
 .field ::placeholder { color: #69737e; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
-.center fieldset { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
-.center legend { float: left; font-size: 17px; margin: 0; }
+.sheet fieldset { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+.sheet legend { float: left; font-size: 17px; margin: 0; }
 .error, .notice { padding: 12px 14px; border-radius: 12px; background: #fbe3dc; color: #7a2411; font-size: 15px; }
 .notice { background: #dfe6ee; color: #33445a; }
 
@@ -199,3 +198,29 @@ small { display: block; font-size: 14px; }
 .add-room { display: flex; align-items: end; gap: 10px; }
 .add-room .field { flex: 1; }
 .logout { margin-top: 16px; }
+
+/* Acceso: cabecera del color de la app y hoja blanca con el formulario. */
+.access { min-height: 100dvh; display: flex; flex-direction: column; background: var(--main); }
+.hero { position: relative; overflow: hidden; flex: 1 0 auto; min-height: 220px; padding: calc(24px + env(safe-area-inset-top)) 24px 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #fff; text-align: center; }
+.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: .16; mask-image: radial-gradient(ellipse 190px 95px at 50% 47%, transparent 62%, #000); }
+.hero-art rect { stroke: none; }
+.hero .logo, .hero p { position: relative; }
+.hero .logo-left { fill: #f3c95b; }
+.hero .logo-right { fill: #fff; }
+.hero p { max-width: 250px; text-wrap: balance; font-size: 15px; line-height: 1.4; color: #e4e9ef; }
+.sheet { position: relative; flex: 0 0 auto; width: 100%; max-width: 460px; margin: -26px auto 0; padding: 30px 22px calc(28px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: #fff; box-shadow: 0 -8px 24px rgb(28 34 43 / .16); }
+.sheet .button { margin-top: 4px; }
+.access-field { position: relative; }
+.access-field label { display: block; font-size: 14px; font-weight: 600; cursor: text; }
+.access-field label span { display: block; margin-bottom: 6px; }
+.access-field label .icon { position: absolute; left: 15px; bottom: 15px; color: var(--main); pointer-events: none; }
+.access-field input { width: 100%; height: 52px; padding: 0 14px 0 48px; border: 1px solid transparent; border-radius: 15px; background: var(--surface); font-size: 16px; font-weight: 500; }
+.access-field input:focus-visible { background: #fff; outline-width: 2px; outline-offset: 0; }
+.access-field input[name^=password] { padding-right: 52px; }
+.access-field button { position: absolute; right: 4px; bottom: 4px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--muted); display: grid; place-items: center; }
+@media (min-width: 600px) {
+  .access { position: relative; justify-content: center; }
+  .hero { position: static; flex: none; overflow: visible; }
+  .sheet { margin-bottom: 40px; border-radius: 28px; }
+  .hero-art { mask-image: none; opacity: .09; }
+}

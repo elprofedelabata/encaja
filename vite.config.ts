@@ -10,7 +10,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: null, // Lo registra src/updates.ts
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.ico', 'icons/*'],
       manifest: {
         name: 'Encaja',
         short_name: 'Encaja',
@@ -22,9 +22,9 @@ export default defineConfig({
         background_color: '#ffffff',
         theme_color: '#ffffff',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/encaja-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/encaja-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/encaja-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

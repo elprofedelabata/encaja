@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, loadData, send, type Fields } from './api';
 import { preparePhoto } from './photo';
-import type { Data, Photo } from './types';
+import type { Data, Item, Photo, Status } from './types';
 import { AddPhoto, ErrorNote, Logo } from './ui';
 import { Login, Setup } from './screens/Access';
 import { Gallery } from './screens/Gallery';
@@ -15,6 +15,9 @@ export type Act = (route: string, fields?: Fields) => Promise<Data & { savedId?:
 
 /** true = me gusta, false = no me convence, null = retirar el voto. */
 export type Vote = (itemId: number, value: boolean | null) => Promise<unknown>;
+
+/** Marca un mueble como comprado o deshace la compra. */
+export type Mark = (itemId: number, status: Status) => Promise<unknown>;
 
 export const go = (path: string) => { location.hash = path; };
 /** Cambia de pantalla sin dejar la actual en el historial. */
@@ -97,20 +100,24 @@ export function App() {
   }, []);
   const act: Act = enqueue;
 
-  /** El voto se ve al momento y se guarda por detrás. Si falla, vuelve a como estaba. */
-  const vote: Vote = useCallback((itemId, value) => {
+  /** El cambio se ve al momento y se guarda por detrás. Si falla, vuelve a como estaba. */
+  const instant = useCallback((itemId: number, change: (item: Item, me: number) => Item, route: string, fields: Fields) => {
     setData((current) => current && {
       ...current,
-      items: current.items.map((item) => {
-        if (item.id !== itemId) return item;
-        const votes = { ...item.votes };
-        if (value === null) delete votes[current.me];
-        else votes[current.me] = value;
-        return { ...item, votes };
-      }),
+      items: current.items.map((item) => (item.id === itemId ? change(item, current.me) : item)),
     });
-    return enqueue('vote', { id: itemId, value: value === null ? '' : value ? '1' : '0' });
+    return enqueue(route, { id: itemId, ...fields });
   }, [enqueue]);
+
+  const vote: Vote = useCallback((itemId, value) => instant(itemId, (item, me) => {
+    const votes = { ...item.votes };
+    if (value === null) delete votes[me];
+    else votes[me] = value;
+    return { ...item, votes };
+  }, 'vote', { value: value === null ? '' : value ? '1' : '0' }), [instant]);
+
+  const mark: Mark = useCallback((itemId, status) =>
+    instant(itemId, (item) => ({ ...item, status }), 'status', { status }), [instant]);
 
   const pick = async (file: File) => {
     try {
@@ -152,7 +159,7 @@ export function App() {
     return <ItemEdit key={item.id} data={data} act={act} item={item}
       onClose={() => { if (history.length > 1) history.back(); else replace(`/mueble/${item.id}`); }} />;
   }
-  if (page === 'mueble') return <ItemPage data={data} item={item} act={act} onVote={vote} />;
+  if (page === 'mueble') return <ItemPage data={data} item={item} onVote={vote} onMark={mark} />;
   if (page === 'ajustes') return <Settings data={data} act={act} onLogout={logout} />;
 
   return (

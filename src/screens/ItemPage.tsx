@@ -1,31 +1,25 @@
 import { useState, type ReactNode } from 'react';
-import type { Act, Vote } from '../App';
+import type { Mark, Vote } from '../App';
 import { photoUrl } from '../api';
 import { CATEGORIES } from '../categories';
 import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
 import type { Data, Item } from '../types';
 import { ErrorNote, Icon, VoteStar, type IconName } from '../ui';
 
-export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item; act: Act; onVote: Vote }) {
+export function ItemPage({ data, item, onVote, onMark }: { data: Data; item?: Item; onVote: Vote; onMark: Mark }) {
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
   const [allNotes, setAllNotes] = useState(false);
   if (!item) {
     return <main className="center"><p>Este mueble ya no existe.</p><a className="button" href="#/">Ver los muebles</a></main>;
   }
 
-  const undoPurchase = async () => {
-    setBusy(true);
+  const attempt = async (change: Promise<unknown>) => {
     setError('');
-    try { await act('status', { id: item.id, status: 'candidato' }); } catch (reason) { setError((reason as Error).message); }
-    setBusy(false);
+    try { await change; } catch (reason) { setError((reason as Error).message); }
   };
   const mine = item.votes[data.me];
   // Pulsar el voto actual lo retira.
-  const vote = async (value: boolean) => {
-    setError('');
-    try { await onVote(item.id, mine === value ? null : value); } catch (reason) { setError((reason as Error).message); }
-  };
+  const vote = (value: boolean) => attempt(onVote(item.id, mine === value ? null : value));
   const category = categoryOf(data, item);
   const state = CATEGORIES.find(({ id }) => id === category)!.one;
 
@@ -66,12 +60,17 @@ export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item;
           <div className="vote-stars">
             {data.users.map(({ id, name }) => <VoteStar key={id} name={name} vote={item.votes[id]} />)}
           </div>
-          <p className="state" role="status">{state}</p>
+          <div className="state">
+            <p role="status">{state}</p>
+            {category === 'aprobado' && (
+              <button className="buy" onClick={() => attempt(onMark(item.id, 'comprado'))}><Icon name="bag" />Ya comprado</button>
+            )}
+            {category === 'comprado' && (
+              <button className="buy undo" onClick={() => attempt(onMark(item.id, 'candidato'))}>Deshacer</button>
+            )}
+          </div>
         </section>
         <ErrorNote message={error} />
-        {item.status === 'comprado' && (
-          <button className="link" disabled={busy} onClick={undoPurchase}>Deshacer la compra</button>
-        )}
       </div>
     </main>
   );

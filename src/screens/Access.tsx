@@ -35,14 +35,14 @@ export function Login({ act }: { act: Act }) {
   );
 }
 
-export function Setup({ onDone }: { onDone: () => void }) {
+export function Setup({ codeFile, onDone }: { codeFile: string; onDone: () => void }) {
   const { error, busy, submit } = useSubmit(async (fields) => { await send('setup', fields); onDone(); });
   return (
     <main className="center">
       <Logo large />
       <form className="form" onSubmit={submit}>
         <h1>Primera vez</h1>
-        <p className="muted">El código está en tu hosting, en el archivo <b>api/private/codigo-de-instalacion.php</b>.</p>
+        <p className="muted">El código está en tu hosting, junto a la carpeta public_html, en <b>{codeFile}</b>.</p>
         <Field label="Código de instalación" name="code" autoComplete="off" autoCapitalize="characters" required />
         {[1, 2].map((n) => (
           <fieldset key={n}>

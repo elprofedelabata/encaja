@@ -22,7 +22,7 @@ async function request<T>(route: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-export const loadData = () => request<Data | { needsSetup: true }>('data');
+export const loadData = () => request<Data | { needsSetup: true; codeFile: string }>('data');
 
 export type Fields = Record<string, string | number | Blob>;
 

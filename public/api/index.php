@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 /**
  * API de Encaja. Un solo punto de entrada: index.php?r=<ruta>
- * Datos (SQLite y fotos) en ./private, bloqueado por .htaccess.
- * Para guardarlos en otro sitio, crea config.php junto a este archivo:
- *   <?php return ['private_dir' => '/ruta/fuera/de/public_html'];
+ * Los datos (SQLite y fotos) van en la carpeta "encaja-datos", junto a public_html y
+ * nunca dentro: así no se ven por web ni se pierden al publicar una versión nueva.
+ * Sin public_html en la ruta (en desarrollo) se usa ./private.
  */
 
 const SESSION_DAYS = 180;
@@ -48,7 +48,7 @@ function main(): void
             setup();
         }
         writeSetupCode();
-        respond(['needsSetup' => true]);
+        respond(['needsSetup' => true, 'codeFile' => basename(privateDir()) . '/codigo-de-instalacion.php']);
     }
     if ($key === 'POST login') {
         login();
@@ -117,13 +117,20 @@ function privateDir(): string
 {
     static $dir = null;
     if ($dir === null) {
-        $config = is_file(__DIR__ . '/config.php') ? require __DIR__ . '/config.php' : [];
-        $dir = rtrim((string) ($config['private_dir'] ?? getenv('ENCAJA_DATA') ?: __DIR__ . '/private'), '/');
-        if (!is_dir($dir . '/photos') && !mkdir($dir . '/photos', 0700, true) && !is_dir($dir . '/photos')) {
-            throw new RuntimeException('No se puede crear la carpeta de datos');
+        $dir = getenv('ENCAJA_DATA') ?: defaultDir();
+        if (!is_dir($dir . '/photos') && !@mkdir($dir . '/photos', 0700, true) && !is_dir($dir . '/photos')) {
+            // Mejor parar que guardar las fotos donde la próxima actualización las borraría.
+            error_log("Encaja: no se puede crear $dir");
+            fail('El servidor no puede crear la carpeta «' . basename($dir) . '». Créala junto a public_html.', 500);
         }
     }
     return $dir;
+}
+
+function defaultDir(): string
+{
+    $position = strpos(__DIR__ . '/', '/public_html/');
+    return $position === false ? __DIR__ . '/private' : substr(__DIR__, 0, $position) . '/encaja-datos';
 }
 
 function db(): PDO

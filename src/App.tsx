@@ -34,6 +34,7 @@ export function App() {
   const [data, setData] = useState<Data | null>(null);
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [error, setError] = useState('');
+  const [codeFile, setCodeFile] = useState('');
   const changes = useRef(0);
   const [page, id] = useRoute();
 
@@ -42,7 +43,7 @@ export function App() {
     try {
       const result = await loadData();
       if (started !== changes.current) return; // Ha habido un cambio mientras tanto: esta copia ya es vieja.
-      if ('needsSetup' in result) return setSession('setup');
+      if ('needsSetup' in result) { setCodeFile(result.codeFile); return setSession('setup'); }
       setData(result);
       setSession('ready');
       setError('');
@@ -105,7 +106,7 @@ export function App() {
       </main>
     );
   }
-  if (session === 'setup') return <Setup onDone={() => setSession('login')} />;
+  if (session === 'setup') return <Setup codeFile={codeFile} onDone={() => setSession('login')} />;
   if (session === 'login' || !data) return <Login act={act} />;
 
   const item = data.items.find((candidate) => candidate.id === Number(id));

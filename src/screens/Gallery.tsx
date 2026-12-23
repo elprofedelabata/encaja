@@ -1,18 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { photoUrl } from '../api';
+import { CATEGORIES, tint } from '../categories';
 import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
 import { useSwipe } from '../swipe';
 import type { Category, Data, Item } from '../types';
-import { Icon, Logo, VoteStar, type IconName } from '../ui';
-
-const TABS: { id: Category; name: string; icon: IconName; color: string; edge: string; empty: string }[] = [
-  { id: 'candidato', name: 'Candidatos', icon: 'armchair', color: '#fffaea', edge: '#e9d59a', empty: 'Añade la foto del primer mueble que os guste.' },
-  { id: 'aprobado', name: 'Aprobados', icon: 'star', color: '#fef3ef', edge: '#efc4b6', empty: 'Cuando los dos votéis «Me gusta» en un mueble, aparecerá aquí.' },
-  { id: 'comprado', name: 'Comprados', icon: 'bag', color: '#f0f8f4', edge: '#b4d6c5', empty: 'Aquí aparecerán los muebles que compréis.' },
-  { id: 'descartado', name: 'Descartados', icon: 'cross', color: '#f2f5f9', edge: '#c2ccd9', empty: 'Aquí irán los muebles que no os convenzan a ninguno.' },
-];
-
-const tint = (color: string, edge: string) => ({ '--tab': color, '--tab-edge': edge }) as CSSProperties;
+import { Icon, Logo, VoteStar } from '../ui';
 
 // Se recuerdan al entrar en una ficha y volver.
 let lastTab: Category = 'candidato';
@@ -24,7 +16,7 @@ export function Gallery({ data }: { data: Data }) {
   lastTab = tab;
   lastRoom = chosen;
   const room = data.rooms.some(({ id }) => id === chosen) ? chosen : 0;
-  const current = TABS.find(({ id }) => id === tab)!;
+  const current = CATEGORIES.find(({ id }) => id === tab)!;
   const inTab = data.items.filter((item) => categoryOf(data, item) === tab);
   const empty = tab === 'candidato' && data.items.length ? 'No queda ninguno por decidir.' : current.empty;
   const items = inTab.filter((item) => !room || item.roomId === room);
@@ -49,7 +41,7 @@ export function Gallery({ data }: { data: Data }) {
         <a className="round" href="#/ajustes" aria-label="Ajustes"><Icon name="settings" /></a>
       </header>
       <div className="tabs" role="group" aria-label="Qué muebles ver">
-        {TABS.map(({ id, name, icon, color, edge }) => (
+        {CATEGORIES.map(({ id, name, icon, color, edge }) => (
           <button key={id} aria-pressed={tab === id} style={tint(color, edge)} onClick={() => setTab(id)}>
             <Icon name={icon} />{name}
           </button>

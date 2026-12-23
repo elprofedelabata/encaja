@@ -1,19 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import type { Act, Vote } from '../App';
 import { photoUrl } from '../api';
+import { CATEGORIES, tint } from '../categories';
 import { categoryOf, formatPrice, roomName, sizeLine } from '../format';
 import type { Data, Item } from '../types';
 import { ErrorNote, Icon, VoteStar, type IconName } from '../ui';
-
-/** Resultado de los votos. Vacío mientras falte alguno: ya lo dicen las estrellas. */
-function outcomeOf(data: Data, item: Item): string {
-  switch (categoryOf(data, item)) {
-    case 'comprado': return 'Ya lo habéis comprado';
-    case 'aprobado': return 'Aprobado: os gusta a los dos';
-    case 'descartado': return 'Descartado: no os convence a ninguno';
-    default: return data.users.every(({ id }) => item.votes[id] !== undefined) ? 'No coincidís: sigue en Candidatos' : '';
-  }
-}
 
 export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item; act: Act; onVote: Vote }) {
   const [error, setError] = useState('');
@@ -35,6 +26,9 @@ export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item;
     setError('');
     try { await onVote(item.id, mine === value ? null : value); } catch (reason) { setError((reason as Error).message); }
   };
+  const category = categoryOf(data, item);
+  const state = CATEGORIES.find(({ id }) => id === category)!;
+  const split = category === 'candidato' && data.users.every(({ id }) => item.votes[id] !== undefined);
   const store = item.store || (item.url ? 'Ver en la web' : '–');
 
   return (
@@ -66,11 +60,14 @@ export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item;
           <button className={allNotes ? 'notes' : 'notes notes-short'} aria-expanded={allNotes}
             onClick={() => setAllNotes(!allNotes)}>{item.notes}</button>
         )}
-        <p className="outcome" role="status">{outcomeOf(data, item)}</p>
-        <section className="votes" aria-label="Votos">
+        <section className="votes">
+          <h2>Vuestros votos</h2>
           <div className="vote-stars">
             {data.users.map(({ id, name }) => <VoteStar key={id} name={name} vote={item.votes[id]} />)}
           </div>
+          <p className="state" role="status" style={tint(state.color, state.edge)}>
+            <Icon name={state.icon} />{state.one}{split && <span>No coincidís</span>}
+          </p>
         </section>
         <ErrorNote message={error} />
         {item.status === 'comprado' && (

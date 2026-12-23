@@ -66,8 +66,8 @@ export function Gallery({ data }: { data: Data }) {
               <span className="card-info">
                 <b>{item.name}</b>
                 <span className="card-price">
-                  <span>{item.price === null ? '? €' : formatPrice(item.price)}</span>
-                  <span className="card-store">{item.store || '?'}</span>
+                  <span>{item.price === null ? '– €' : formatPrice(item.price)}</span>
+                  <span className="card-store">{item.store || '–'}</span>
                 </span>
                 <span className="card-size">{sizeLine(item)}</span>
               </span>

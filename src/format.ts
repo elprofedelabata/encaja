@@ -26,9 +26,9 @@ export function formatSize({ width, depth, height }: Item): string {
   return known.map(([label, value]) => `${toInput(value)} cm de ${label}`).join(', ');
 }
 
-/** Medidas para el listado, siempre en el mismo orden: "210 × ? × 82 cm". */
+/** Medidas para el listado, siempre en el mismo orden: "210 × – × 82 cm". */
 export const sizeLine = ({ width, depth, height }: Item) =>
-  [width, depth, height].map((value) => toInput(value) || '?').join(' × ') + ' cm';
+  [width, depth, height].map((value) => toInput(value) || '–').join(' × ') + ' cm';
 
 export const roomName = (data: Data, item: Item) =>
   data.rooms.find((room) => room.id === item.roomId)?.name ?? 'Sin habitación';

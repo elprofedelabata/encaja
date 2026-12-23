@@ -1,0 +1,6 @@
+node_modules
+dist
+*.zip
+public/api/config.php
+public/api/private/*
+!public/api/private/.htaccess

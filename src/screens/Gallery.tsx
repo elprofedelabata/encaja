@@ -6,12 +6,14 @@ import { Icon, Logo, type IconName } from '../ui';
 
 type Tab = Status | 'los-dos';
 
-const TABS: { id: Tab; name: string; icon: IconName; color: string; empty: string }[] = [
-  { id: 'candidato', name: 'Candidatos', icon: 'armchair', color: '#fcf1cf', empty: 'Añade la foto del primer mueble que os guste.' },
-  { id: 'los-dos', name: 'Los dos', icon: 'heart', color: '#fae3dc', empty: 'Cuando los dos votéis «Me gusta» en un mueble, aparecerá aquí.' },
-  { id: 'comprado', name: 'Comprados', icon: 'bag', color: '#dfeee6', empty: 'Aquí aparecerán los muebles que compréis.' },
-  { id: 'descartado', name: 'Descartados', icon: 'cross', color: '#e2e6ed', empty: 'No habéis descartado ninguno.' },
+const TABS: { id: Tab; name: string; icon: IconName; color: string; edge: string; empty: string }[] = [
+  { id: 'candidato', name: 'Candidatos', icon: 'armchair', color: '#fffaea', edge: '#e9d59a', empty: 'Añade la foto del primer mueble que os guste.' },
+  { id: 'los-dos', name: 'Los dos', icon: 'heart', color: '#fef3ef', edge: '#efc4b6', empty: 'Cuando los dos votéis «Me gusta» en un mueble, aparecerá aquí.' },
+  { id: 'comprado', name: 'Comprados', icon: 'bag', color: '#f0f8f4', edge: '#b4d6c5', empty: 'Aquí aparecerán los muebles que compréis.' },
+  { id: 'descartado', name: 'Descartados', icon: 'cross', color: '#f2f5f9', edge: '#c2ccd9', empty: 'No habéis descartado ninguno.' },
 ];
+
+const tint = (color: string, edge: string) => ({ '--tab': color, '--tab-edge': edge }) as CSSProperties;
 
 // Se recuerdan al entrar en una ficha y volver.
 let lastTab: Tab = 'candidato';
@@ -35,13 +37,13 @@ export function Gallery({ data }: { data: Data }) {
         <a className="round" href="#/ajustes" aria-label="Ajustes"><Icon name="settings" /></a>
       </header>
       <div className="tabs" role="group" aria-label="Qué muebles ver">
-        {TABS.map(({ id, name, icon, color }) => (
-          <button key={id} aria-label={name} title={name} aria-pressed={tab === id}
-            style={{ '--tab': color } as CSSProperties} onClick={() => setTab(id)}><Icon name={icon} /></button>
+        {TABS.map(({ id, name, icon, color, edge }) => (
+          <button key={id} aria-pressed={tab === id} style={tint(color, edge)} onClick={() => setTab(id)}>
+            <Icon name={icon} />{name}
+          </button>
         ))}
       </div>
-      <section className="panel" style={{ background: current.color }}>
-        <h2>{current.name}</h2>
+      <section className="panel" aria-label={current.name} style={tint(current.color, current.edge)}>
         <div className="chips scroll" role="group" aria-label="Habitación">
           {[{ id: 0, name: 'Todos' }, ...data.rooms].map(({ id, name }) => (
             <button key={id} className="chip" aria-pressed={room === id} onClick={() => setRoom(id)}>{name}</button>

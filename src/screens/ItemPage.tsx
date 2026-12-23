@@ -43,6 +43,12 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
         <a className="round" href="#/" aria-label="Volver"
           onClick={(event) => { if (history.length > 1) { event.preventDefault(); history.back(); } }}><Icon name="back" /></a>
         <a className="pill" href={`#/editar/${item.id}`}>Editar</a>
+        <div className="vote-buttons" role="group" aria-label="Tu voto">
+          <button className="vote-yes" aria-label="Me gusta" aria-pressed={mine === true} disabled={busy}
+            onClick={() => vote(true)}><Icon name="thumbUp" /></button>
+          <button className="vote-no" aria-label="No me convence" aria-pressed={mine === false} disabled={busy}
+            onClick={() => vote(false)}><Icon name="thumbDown" /></button>
+        </div>
       </div>
       <div className="item-body">
         <div className="item-title"><h1>{item.name}</h1><span>{item.price === null ? '– €' : formatPrice(item.price)}</span></div>
@@ -61,10 +67,6 @@ export function ItemPage({ data, item, act }: { data: Data; item?: Item; act: Ac
         <section className="votes" aria-label="Votos">
           <div className="vote-stars">
             {data.users.map(({ id, name }) => <VoteStar key={id} name={name} vote={item.votes[id]} />)}
-          </div>
-          <div className="two">
-            <button className="vote vote-yes" aria-pressed={mine === true} disabled={busy} onClick={() => vote(true)}><Icon name="thumbUp" />Me gusta</button>
-            <button className="vote vote-no" aria-pressed={mine === false} disabled={busy} onClick={() => vote(false)}><Icon name="thumbDown" />No me convence</button>
           </div>
         </section>
         <ErrorNote message={error} />

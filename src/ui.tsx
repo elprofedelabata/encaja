@@ -20,6 +20,7 @@ export type IconName = keyof typeof icons;
 const icons = {
   camera: <><path d="M3 8h4l2-3h6l2 3h4v11H3z" /><circle cx="12" cy="13" r="3.5" /></>,
   image: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M4 17l5-5 4 4 3-3 4 4" /><circle cx="15.5" cy="8.5" r="1" /></>,
+  imageOff: <path d="M3 3l18 18M8.5 4H19a2 2 0 0 1 2 2v10.5M3.3 5A2 2 0 0 0 3 6v12a2 2 0 0 0 2 2h13.5M4 17l4.5-4.5M14.5 11.5L16 10l4.5 4.5" />,
   settings: <><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="3" /><circle cx="8" cy="17" r="3" /></>,
   armchair: <><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4" /><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2" /></>,
   star: <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />,
@@ -88,7 +89,7 @@ export function PhotoPicker({ camera = false, className, onPick, children }: {
 }
 
 /** Botón "Añadir objeto" con sus opciones. Los inputs siguen montados al cerrar para no perder la foto elegida. */
-export function AddItem({ onPick, onLink }: { onPick: (file: File) => void; onLink: () => void }) {
+export function AddItem({ onPick, onBlank }: { onPick: (file: File) => void; onBlank: () => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -115,7 +116,7 @@ export function AddItem({ onPick, onLink }: { onPick: (file: File) => void; onLi
       <div id={menuId} className="menu" role="group" aria-label="Añadir objeto" hidden={!open} onClick={() => setOpen(false)}>
         <PhotoPicker camera className="menu-option" onPick={onPick}><Icon name="camera" />Hacer foto</PhotoPicker>
         <PhotoPicker className="menu-option" onPick={onPick}><Icon name="image" />Subir de la galería</PhotoPicker>
-        <button type="button" className="menu-option" onClick={onLink}><Icon name="link" />Solo con enlace</button>
+        <button type="button" className="menu-option" onClick={onBlank}><Icon name="imageOff" />Sin imagen</button>
       </div>
     </div>
   );

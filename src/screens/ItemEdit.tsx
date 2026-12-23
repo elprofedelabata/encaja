@@ -11,7 +11,7 @@ import { Row } from './ItemPage';
 interface Props {
   data: Data;
   act: Act;
-  /** Sin mueble, se está añadiendo uno nuevo, con la foto `draft` o solo con enlace. */
+  /** Sin mueble, se está añadiendo uno nuevo, con la foto `draft` o sin imagen. */
   item?: Item;
   draft?: Photo;
   /** Sale de la pantalla. Lleva el id si se ha creado un mueble. */
@@ -97,7 +97,7 @@ export function ItemEdit({ data, act, item, draft, onClose }: Props) {
             <span className="edit-size">{size('width', 'Ancho')}×{size('depth', 'Fondo')}×{size('height', 'Alto')}</span>
           </Row>
           <Row icon="link" label="Enlace">
-            <input name="url" aria-label="Enlace" autoFocus={!item && !draft} placeholder="–" inputMode="url" autoCapitalize="none" autoComplete="off" defaultValue={item?.url} maxLength={1000} />
+            <input name="url" aria-label="Enlace" placeholder="–" inputMode="url" autoCapitalize="none" autoComplete="off" defaultValue={item?.url} maxLength={1000} />
           </Row>
         </dl>
         <textarea name="notes" aria-label="Notas" placeholder="Notas" rows={2} defaultValue={item?.notes} maxLength={2000} />

@@ -168,7 +168,7 @@ export function App() {
         <ErrorNote message={error} />
         <Gallery data={data} />
       </main>
-      <AddItem onPick={pick} onLink={() => { setPhoto(null); go('/nuevo'); }} />
+      <AddItem onPick={pick} onBlank={() => { setPhoto(null); go('/nuevo'); }} />
     </>
   );
 }

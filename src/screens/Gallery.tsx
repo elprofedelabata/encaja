@@ -2,19 +2,19 @@ import { useState } from 'react';
 import { photoUrl } from '../api';
 import { formatPrice, voteLabel } from '../format';
 import type { Data, Status } from '../types';
-import { Icon, Logo, PhotoPicker } from '../ui';
+import { Icon, Logo } from '../ui';
 
 // Se recuerdan al entrar en una ficha y volver.
 let lastStatus: Status = 'candidato';
 let lastRoom = 0;
 
 const EMPTY: Record<Status, string> = {
-  candidato: 'Haz una foto al primer mueble que os guste.',
+  candidato: 'Añade la foto del primer mueble que os guste.',
   comprado: 'Aquí aparecerán los muebles que compréis.',
   descartado: 'No habéis descartado ninguno.',
 };
 
-export function Gallery({ data, onPick }: { data: Data; onPick: (file: File) => void }) {
+export function Gallery({ data }: { data: Data }) {
   const [status, setStatus] = useState(lastStatus);
   const [chosen, setRoom] = useState(lastRoom);
   lastStatus = status;
@@ -53,9 +53,6 @@ export function Gallery({ data, onPick }: { data: Data; onPick: (file: File) => 
             </a>
           );
         })}
-        {status === 'candidato' && (
-          <PhotoPicker className="upload" onPick={onPick}><Icon name="image" />Subir de la galería</PhotoPicker>
-        )}
       </div>
     </>
   );

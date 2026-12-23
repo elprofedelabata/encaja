@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, loadData, send, type Fields } from './api';
 import { preparePhoto } from './photo';
 import type { Data, Photo } from './types';
-import { ErrorNote, Icon, Logo, PhotoPicker } from './ui';
+import { AddPhoto, ErrorNote, Logo } from './ui';
 import { Login, Setup } from './screens/Access';
 import { Gallery } from './screens/Gallery';
 import { ItemForm } from './screens/ItemForm';
@@ -125,11 +125,11 @@ export function App() {
     <>
       <main className="page">
         <ErrorNote message={error} />
-        {both ? <Matches data={data} /> : <Gallery data={data} onPick={pick} />}
+        {both ? <Matches data={data} /> : <Gallery data={data} />}
       </main>
       <nav className="nav">
         <a href="#/" aria-current={both ? undefined : 'page'}>Muebles</a>
-        <PhotoPicker camera className="button" onPick={pick}><Icon name="camera" />Hacer foto</PhotoPicker>
+        <AddPhoto onPick={pick} />
         <a href="#/los-dos" aria-current={both ? 'page' : undefined}>Los dos</a>
       </nav>
     </>

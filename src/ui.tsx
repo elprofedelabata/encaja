@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 
 const RIGHT = 'M256 150H336a40 40 0 0 1 40 40V226H384a32 32 0 0 1 32 32V340a28 28 0 0 1-28 28H382V398H350V368H262V309L312 328V212L262 231V150Z';
 const LEFT = 'M250 150H176a40 40 0 0 0-40 40V226H128a32 32 0 0 0-32 32V340a28 28 0 0 0 28 28H130V398H162V368H250V297L300 316V224L250 243Z';
@@ -47,6 +47,39 @@ export function PhotoPicker({ camera = false, className, onPick, children }: {
         }} />
       <label htmlFor={id} className={className}>{children}</label>
     </span>
+  );
+}
+
+/** Botón "Añadir foto" con sus dos opciones. Los inputs siguen montados al cerrar para no perder la foto elegida. */
+export function AddPhoto({ onPick }: { onPick: (file: File) => void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setOpen(false); button.current?.focus(); }
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
+  return (
+    <div className="add-photo" ref={root}>
+      <button ref={button} type="button" className="button" aria-expanded={open} aria-controls={menuId}
+        onClick={() => setOpen(!open)}><Icon name="camera" />Añadir foto</button>
+      <div id={menuId} className="menu" role="group" aria-label="Añadir foto" hidden={!open} onClick={() => setOpen(false)}>
+        <PhotoPicker camera className="menu-option" onPick={onPick}><Icon name="camera" />Hacer foto</PhotoPicker>
+        <PhotoPicker className="menu-option" onPick={onPick}><Icon name="image" />Subir de la galería</PhotoPicker>
+      </div>
+    </div>
   );
 }
 

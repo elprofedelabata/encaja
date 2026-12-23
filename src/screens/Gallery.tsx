@@ -56,13 +56,7 @@ export function Gallery({ data }: { data: Data }) {
         <div className="cards">
           {items.map((item) => (
             <a key={item.id} className="card" href={`#/mueble/${item.id}`}>
-              <span className="card-photo">
-                <img src={photoUrl(item.photo, true)} alt="" loading="lazy" />
-                {tab === 'candidato' && isMatch(data, item) && (
-                  <span className="approved" role="img" aria-label="Aprobado"><Icon name="star" /></span>
-                )}
-                {tab === 'candidato' && item.votes[data.me] === undefined && <span className="to-vote">Falta tu voto</span>}
-              </span>
+              <img src={photoUrl(item.photo, true)} alt="" loading="lazy" />
               <span className="card-info">
                 <b>{item.name}</b>
                 <span className="card-price">
@@ -71,11 +65,27 @@ export function Gallery({ data }: { data: Data }) {
                 </span>
                 <span className="card-size">{sizeLine(item)}</span>
               </span>
+              {tab === 'candidato' && (
+                <span className="card-votes">
+                  {data.users.map(({ id, name }) => <VoteStar key={id} name={name} vote={item.votes[id]} />)}
+                </span>
+              )}
             </a>
           ))}
         </div>
       </section>
     </>
+  );
+}
+
+/** Estrella con la inicial de cada persona: vacía sin voto, verde si le gusta y roja si no. */
+function VoteStar({ name, vote }: { name: string; vote?: boolean }) {
+  const [state, label] = vote === undefined ? ['', 'aún no ha votado'] : vote ? ['star-yes', 'le gusta'] : ['star-no', 'no le convence'];
+  return (
+    <svg className={`star ${state}`} viewBox="0 0 32 32" role="img" aria-label={`${name}: ${label}`}>
+      <path d="M16.0 2.6L20.8 10.0L29.3 12.3L23.8 19.1L24.2 27.9L16.0 24.8L7.8 27.9L8.2 19.1L2.7 12.3L11.2 10.0z" />
+      <text x="16" y="20.8" textAnchor="middle">{[...name][0].toUpperCase()}</text>
+    </svg>
   );
 }
 

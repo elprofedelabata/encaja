@@ -57,7 +57,10 @@ export function Gallery({ data }: { data: Data }) {
           {!items.length && (
             <p className="empty">{inTab.length ? 'No hay muebles en esta habitación.' : empty}</p>
           )}
-          {tab === 'aprobado' && items.length > 0 && <Total items={items} />}
+          {tab === 'aprobado' && items.length > 0 && (
+            <Total items={items} label={items.length === 1 ? 'Si lo compráis' : `Si compráis los ${items.length}`} />
+          )}
+          {tab === 'comprado' && items.length > 0 && <Total items={items} label="Lleváis gastado" />}
           <div className="cards">
             {items.map((item) => (
               <a key={item.id} className="card" href={`#/mueble/${item.id}`}>
@@ -87,12 +90,12 @@ export function Gallery({ data }: { data: Data }) {
   );
 }
 
-function Total({ items }: { items: Item[] }) {
+function Total({ items, label }: { items: Item[]; label: string }) {
   const unpriced = items.filter((item) => item.price === null).length;
   return (
     <div className="total">
       <span>
-        {items.length === 1 ? 'Si lo compráis' : `Si compráis los ${items.length}`}
+        {label}
         {unpriced > 0 && <small>{unpriced === 1 ? 'Falta 1 precio' : `Faltan ${unpriced} precios`}</small>}
       </span>
       <b>{formatPrice(items.reduce((sum, item) => sum + (item.price ?? 0), 0))}</b>

@@ -6,6 +6,7 @@ import { AddPhoto, ErrorNote, Logo } from './ui';
 import { Login, Setup } from './screens/Access';
 import { Gallery } from './screens/Gallery';
 import { ItemForm } from './screens/ItemForm';
+import { ItemEdit } from './screens/ItemEdit';
 import { ItemPage } from './screens/ItemPage';
 import { Settings } from './screens/Settings';
 
@@ -149,7 +150,7 @@ export function App() {
       onDone={(savedId) => { setPhoto(null); replace(savedId ? `/mueble/${savedId}` : '/'); }} />;
   }
   if (page === 'editar' && item) {
-    return <ItemForm key={item.id} data={data} item={item} act={act} onDone={() => history.back()} />;
+    return <ItemEdit key={item.id} data={data} item={item} act={act} />;
   }
   if (page === 'mueble') return <ItemPage data={data} item={item} act={act} onVote={vote} />;
   if (page === 'ajustes') return <Settings data={data} act={act} onLogout={logout} />;

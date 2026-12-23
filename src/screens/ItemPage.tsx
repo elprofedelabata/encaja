@@ -75,6 +75,6 @@ export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item;
   );
 }
 
-function Row({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
+export function Row({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
   return <div><dt><Icon name={icon} />{label}</dt><dd>{children}</dd></div>;
 }

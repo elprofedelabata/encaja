@@ -157,14 +157,32 @@ dd a { color: var(--main); font-weight: 600; text-decoration: underline; }
 .votes h2 { margin: 0; font-size: 14px; line-height: 18px; }
 .state { font: 700 24px/28px var(--display); }
 /* Sobre la foto: icono blanco con halo oscuro, para que se vea también en fotos claras. */
-.vote-buttons { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 22px; }
-.vote-buttons button { width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgb(28 34 43 / .5); box-shadow: 0 2px 10px rgb(28 34 43 / .3); transition: background .08s, transform .1s; }
-.vote-buttons button:active { transform: scale(.92); }
-.vote-buttons .icon { width: 28px; height: 28px; filter: drop-shadow(0 1px 2px rgb(28 34 43 / .55)); }
+.vote-buttons, .photo-buttons { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 22px; }
+.vote-buttons button, .photo-button { width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgb(28 34 43 / .5); box-shadow: 0 2px 10px rgb(28 34 43 / .3); transition: background .08s, transform .1s; }
+.vote-buttons button:active, .photo-button:active { transform: scale(.92); }
+.vote-buttons .icon, .photo-button .icon { width: 28px; height: 28px; filter: drop-shadow(0 1px 2px rgb(28 34 43 / .55)); }
 .vote-buttons .vote-yes[aria-pressed=true] { background: #2e7d4f; }
 .vote-buttons .vote-no[aria-pressed=true] { background: #c43d2d; }
 .vote-stars { display: flex; justify-content: center; gap: 22px; }
 .vote-stars .star { width: 58px; height: 58px; stroke-width: 1; }
+
+/* Edición: la misma ficha con los campos desbloqueados. */
+.save { background: var(--main); color: #fff; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.editing input, .editing select, .editing textarea { width: 100%; min-width: 0; height: 34px; padding: 0 9px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 16px; font-weight: 500; }
+.editing :is(input, select, textarea):focus-visible { outline-width: 2px; outline-offset: 0; }
+.editing ::placeholder { color: #69737e; font-weight: 400; }
+.edit-size ::placeholder { font-size: 13px; }
+.editing textarea { height: auto; padding: 7px 9px; line-height: 1.35; resize: none; }
+.editing .item-title { gap: 8px; align-items: center; }
+.editing .edit-name { flex: 1; height: 40px; font: 700 20px var(--display); }
+.edit-price { flex: none; display: flex; align-items: center; gap: 5px; font: 700 18px var(--display); }
+.editing .edit-price input { width: 88px; height: 40px; text-align: right; font: 700 18px var(--display); }
+.editing dl > div { align-items: center; padding: 4px 0; }
+.editing dd { flex: 1; }
+.edit-size { display: flex; align-items: center; gap: 4px; }
+.editing .edit-size input { padding: 0 2px; text-align: center; }
+.editing .danger { margin-top: auto; align-self: center; }
 
 .total { background: var(--main); color: #fff; border-radius: 20px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .total b { font-size: 32px; white-space: nowrap; }

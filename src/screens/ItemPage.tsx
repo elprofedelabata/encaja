@@ -28,7 +28,6 @@ export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item;
   };
   const category = categoryOf(data, item);
   const state = CATEGORIES.find(({ id }) => id === category)!.one;
-  const store = item.store || (item.url ? 'Ver en la web' : '–');
 
   return (
     <main className="item">
@@ -51,7 +50,10 @@ export function ItemPage({ data, item, act, onVote }: { data: Data; item?: Item;
         <dl>
           <Row icon="room" label="Habitación">{roomName(data, item)}</Row>
           <Row icon="shop" label="Tienda">
-            {item.url ? <a href={item.url} target="_blank" rel="noreferrer">{store}</a> : store}
+            {item.store || '–'}
+            {item.url && (
+              <a className="web" href={item.url} target="_blank" rel="noreferrer" aria-label="Abrir la web del mueble"><Icon name="link" /></a>
+            )}
           </Row>
           <Row icon="ruler" label="Medidas">{sizeLine(item)}</Row>
         </dl>

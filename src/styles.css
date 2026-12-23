@@ -144,7 +144,12 @@ dl > div { display: flex; gap: 14px; padding: 6px 0; border-top: 1px solid #e9ec
 dt { flex: none; width: 104px; color: var(--muted); }
 dt .icon { width: 16px; height: 16px; margin-right: 7px; vertical-align: -3px; color: var(--main); }
 dd { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
-dd a { color: var(--main); font-weight: 600; text-decoration: underline; }
+dd { position: relative; flex: 1; }
+dd:has(.web) { padding-right: 44px; }
+/* Se ve pequeño, pero la zona que se toca mide 44 px. */
+.web { position: absolute; right: -6px; top: 50%; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; color: var(--main); }
+.web::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: #e6eaf0; }
+.web .icon { position: relative; width: 17px; height: 17px; }
 .notes { border: 0; padding: 0; background: none; text-align: left; font-size: 14px; line-height: 1.4; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
 .notes-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .votes { margin-top: auto; background: var(--surface); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -173,7 +178,6 @@ dd a { color: var(--main); font-weight: 600; text-decoration: underline; }
 .edit-price { flex: none; display: flex; align-items: center; gap: 5px; font: 700 18px var(--display); }
 .editing .edit-price input { width: 88px; height: 40px; text-align: right; font: 700 18px var(--display); }
 .editing dl > div { align-items: center; padding: 4px 0; }
-.editing dd { flex: 1; }
 .edit-size { display: flex; align-items: center; gap: 4px; }
 .editing .edit-size input { padding: 0 2px; text-align: center; }
 .editing .danger { margin-top: auto; align-self: center; }

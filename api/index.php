@@ -10,7 +10,8 @@ declare(strict_types=1);
 
 const SESSION_DAYS = 180;
 const MAX_PHOTO = 6 * 1024 * 1024;
-const STATUSES = ['candidato', 'comprado', 'descartado'];
+// Aprobado y descartado no se guardan: salen de los votos.
+const STATUSES = ['candidato', 'comprado'];
 
 final class ApiError extends Exception
 {
@@ -90,13 +91,11 @@ function main(): void
         case 'POST vote':
             $item = findItem();
             $value = text('value', 5);
-            if (!in_array($value, ['1', '0', ''], true)) {
+            if (!in_array($value, ['1', '0'], true)) {
                 fail('Voto no válido.');
             }
             run('DELETE FROM votes WHERE item_id = ? AND user_id = ?', [$item['id'], $user['id']]);
-            if ($value !== '') {
-                run('INSERT INTO votes (item_id, user_id, value) VALUES (?, ?, ?)', [$item['id'], $user['id'], (int) $value]);
-            }
+            run('INSERT INTO votes (item_id, user_id, value) VALUES (?, ?, ?)', [$item['id'], $user['id'], (int) $value]);
             break;
         case 'POST room':
             saveRoom();
@@ -180,8 +179,9 @@ function snapshot(array $user): array
     foreach (run('SELECT * FROM votes') as $v) {
         $votes[$v['item_id']][$v['user_id']] = (bool) $v['value'];
     }
-    $items = run('SELECT id, name, price, store, url, width, depth, height, notes, room_id AS roomId, status, photo,
-        created_by AS createdBy FROM items ORDER BY id DESC')->fetchAll();
+    $items = run("SELECT id, name, price, store, url, width, depth, height, notes, room_id AS roomId,
+        CASE status WHEN 'comprado' THEN 'comprado' ELSE 'candidato' END AS status, photo,
+        created_by AS createdBy FROM items ORDER BY id DESC")->fetchAll();
     foreach ($items as &$item) {
         $item['votes'] = (object) ($votes[$item['id']] ?? []);
     }

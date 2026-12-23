@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { photoUrl } from '../api';
-import { formatPrice, isMatch, sizeLine } from '../format';
+import { formatPrice, isMatch, roomName, sizeLine } from '../format';
 import type { Data, Item, Status } from '../types';
 import { Icon, Logo, type IconName } from '../ui';
 
@@ -63,7 +63,10 @@ export function Gallery({ data }: { data: Data }) {
                   <span>{item.price === null ? '– €' : formatPrice(item.price)}</span>
                   <span className="card-store">{item.store || '–'}</span>
                 </span>
-                <span className="card-size">{sizeLine(item)}</span>
+                <span className="card-size">
+                  <span>{sizeLine(item)}</span>
+                  {item.roomId !== null && <span className="card-room">{roomName(data, item)}</span>}
+                </span>
               </span>
               {tab === 'candidato' && (
                 <span className="card-votes">

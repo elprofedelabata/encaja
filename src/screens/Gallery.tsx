@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { photoUrl } from '../api';
-import { formatPrice, formatSize, isMatch } from '../format';
+import { formatPrice, isMatch, sizeLine } from '../format';
 import type { Data, Item, Status } from '../types';
 import { Icon, Logo, type IconName } from '../ui';
 
@@ -54,28 +54,25 @@ export function Gallery({ data }: { data: Data }) {
         )}
         {tab === 'aprobado' && items.length > 0 && <Total items={items} />}
         <div className="cards">
-          {items.map((item) => {
-            const size = formatSize(item);
-            return (
-              <a key={item.id} className="card" href={`#/mueble/${item.id}`}>
-                <span className="card-photo">
-                  <img src={photoUrl(item.photo, true)} alt="" loading="lazy" />
-                  {tab === 'candidato' && isMatch(data, item) && (
-                    <span className="approved" role="img" aria-label="Aprobado"><Icon name="star" /></span>
-                  )}
-                  {tab === 'candidato' && item.votes[data.me] === undefined && <span className="to-vote">Falta tu voto</span>}
+          {items.map((item) => (
+            <a key={item.id} className="card" href={`#/mueble/${item.id}`}>
+              <span className="card-photo">
+                <img src={photoUrl(item.photo, true)} alt="" loading="lazy" />
+                {tab === 'candidato' && isMatch(data, item) && (
+                  <span className="approved" role="img" aria-label="Aprobado"><Icon name="star" /></span>
+                )}
+                {tab === 'candidato' && item.votes[data.me] === undefined && <span className="to-vote">Falta tu voto</span>}
+              </span>
+              <span className="card-info">
+                <b>{item.name}</b>
+                <span className="card-price">
+                  <span>{item.price === null ? '? €' : formatPrice(item.price)}</span>
+                  <span className="card-store">{item.store || '?'}</span>
                 </span>
-                <span className="card-info">
-                  <b>{item.name}</b>
-                  <span className="card-price">
-                    <span>{formatPrice(item.price)}</span>
-                    {item.store && <span className="card-store">{item.store}</span>}
-                  </span>
-                  {size && <span className="card-size">{size}</span>}
-                </span>
-              </a>
-            );
-          })}
+                <span className="card-size">{sizeLine(item)}</span>
+              </span>
+            </a>
+          ))}
         </div>
       </section>
     </>

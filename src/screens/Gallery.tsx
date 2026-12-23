@@ -7,10 +7,10 @@ import { Icon, Logo, type IconName } from '../ui';
 type Tab = Status | 'los-dos';
 
 const TABS: { id: Tab; name: string; icon: IconName; color: string; empty: string }[] = [
-  { id: 'candidato', name: 'Candidatos', icon: 'armchair', color: '#f5d784', empty: 'Añade la foto del primer mueble que os guste.' },
-  { id: 'los-dos', name: 'Los dos', icon: 'heart', color: '#f0b8a6', empty: 'Cuando los dos votéis «Me gusta» en un mueble, aparecerá aquí.' },
-  { id: 'comprado', name: 'Comprados', icon: 'bag', color: '#b3d6c5', empty: 'Aquí aparecerán los muebles que compréis.' },
-  { id: 'descartado', name: 'Descartados', icon: 'cross', color: '#c3cbd6', empty: 'No habéis descartado ninguno.' },
+  { id: 'candidato', name: 'Candidatos', icon: 'armchair', color: '#fcf1cf', empty: 'Añade la foto del primer mueble que os guste.' },
+  { id: 'los-dos', name: 'Los dos', icon: 'heart', color: '#fae3dc', empty: 'Cuando los dos votéis «Me gusta» en un mueble, aparecerá aquí.' },
+  { id: 'comprado', name: 'Comprados', icon: 'bag', color: '#dfeee6', empty: 'Aquí aparecerán los muebles que compréis.' },
+  { id: 'descartado', name: 'Descartados', icon: 'cross', color: '#e2e6ed', empty: 'No habéis descartado ninguno.' },
 ];
 
 // Se recuerdan al entrar en una ficha y volver.
